@@ -428,13 +428,22 @@
             }
         );
 
+        const revealGroups = new Map();
+
         document.querySelectorAll('.reveal').forEach((el, index) => {
-            if (
-                !reduced &&
-                el.classList.contains('skill-card')
-            ) {
-                el.style.transitionDelay =
-                    `${(index % 3) * 90}ms`;
+            if (!reduced) {
+                const parent = el.parentElement;
+                const siblings = parent
+                    ? [...parent.children].filter((child) => child.classList.contains('reveal'))
+                    : [];
+                const siblingIndex = Math.max(0, siblings.indexOf(el));
+                const groupDelay = Math.min(siblingIndex, 4) * 105;
+
+                if (el.classList.contains('skill-card')) {
+                    el.style.transitionDelay = `${(index % 3) * 110}ms`;
+                } else if (siblings.length > 1) {
+                    el.style.transitionDelay = `${groupDelay}ms`;
+                }
             }
 
             reveal.observe(el);
