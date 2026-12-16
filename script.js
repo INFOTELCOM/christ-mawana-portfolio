@@ -1,10 +1,344 @@
 
 (() => {
+    'use strict';
+
     const progress = document.getElementById('progress');
     const nav = document.getElementById('navLinks');
     const menu = document.getElementById('menuToggle');
     const header = document.querySelector('.nav');
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const reduced = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    // ==========================================
+    // 0. THE INFINITE GATE — INTRODUCTION
+    // ==========================================
+
+    const loader = document.getElementById('introLoader');
+    const skipIntro = document.getElementById('introSkip');
+    const introProgress = document.getElementById('introProgress');
+    const introPercent = document.getElementById('introPercent');
+    const introStatus = document.getElementById('introStatus');
+    const introCanvas = document.getElementById('introCanvas');
+
+    if (loader) {
+        document.body.classList.add('intro-active');
+
+        let introFinished = false;
+        let resourcesFinished = false;
+        let particlesFrame = null;
+        let progressTimer = null;
+        let resizeHandler = null;
+
+        const startedAt = performance.now();
+        const minimumDuration = reduced ? 500 : 11000;
+        const maximumWait = reduced ? 2500 : 20000;
+
+        let resourceProgress = 5;
+
+        const setIntroProgress = (value) => {
+            const percentage = Math.max(
+                0,
+                Math.min(100, Math.round(value))
+            );
+
+            if (introProgress) {
+                introProgress.style.width = `${percentage}%`;
+            }
+
+            if (introPercent) {
+                introPercent.textContent =
+                    `${String(percentage).padStart(2, '0')}%`;
+            }
+
+            if (introStatus) {
+                if (percentage < 20) {
+                    introStatus.textContent =
+                        'INITIALISATION DE L’EXPÉRIENCE';
+                } else if (percentage < 45) {
+                    introStatus.textContent =
+                        'ÉVEIL DE L’UNIVERS';
+                } else if (percentage < 70) {
+                    introStatus.textContent =
+                        'CONSTRUCTION DU PORTAIL';
+                } else if (percentage < 95) {
+                    introStatus.textContent =
+                        'PRÉPARATION DE VOTRE EXPÉRIENCE';
+                } else {
+                    introStatus.textContent =
+                        'OUVERTURE DE L’EXPÉRIENCE';
+                }
+            }
+        };
+
+        // Suivi des ressources réelles de la page.
+        const waitForResources = async () => {
+            const imageElements = [
+                ...document.querySelectorAll('img')
+            ];
+
+            const imageTasks = imageElements.map((img) => {
+                if (img.complete) {
+                    return img.decode
+                        ? img.decode().catch(() => {})
+                        : Promise.resolve();
+                }
+
+                return new Promise((resolve) => {
+                    img.addEventListener('load', resolve, { once: true });
+                    img.addEventListener('error', resolve, { once: true });
+                }).then(() => {
+                    if (img.decode) {
+                        return img.decode().catch(() => {});
+                    }
+                });
+            });
+
+            const fontTask = document.fonts
+                ? document.fonts.ready.catch(() => {})
+                : Promise.resolve();
+
+            const pageTask = document.readyState === 'complete'
+                ? Promise.resolve()
+                : new Promise((resolve) => {
+                    window.addEventListener('load', resolve, {
+                        once: true
+                    });
+                });
+
+            const tasks = [
+                ...imageTasks,
+                fontTask,
+                pageTask
+            ];
+
+            const total = Math.max(tasks.length, 1);
+            let completed = 0;
+
+            const trackedTasks = tasks.map((task) => {
+                return Promise.resolve(task).finally(() => {
+                    completed++;
+
+                    resourceProgress = Math.min(
+                        95,
+                        5 + (completed / total) * 90
+                    );
+                });
+            });
+
+            await Promise.race([
+                Promise.allSettled(trackedTasks),
+                new Promise((resolve) => {
+                    window.setTimeout(resolve, maximumWait);
+                })
+            ]);
+
+            resourcesFinished = true;
+            resourceProgress = 100;
+        };
+
+        // Animation des particules dorées.
+        if (
+            introCanvas &&
+            !reduced &&
+            typeof introCanvas.getContext === 'function'
+        ) {
+            const ctx = introCanvas.getContext('2d');
+
+            if (ctx) {
+                let particles = [];
+                let width = 0;
+                let height = 0;
+                let dpr = 1;
+
+                const resizeCanvas = () => {
+                    dpr = Math.min(
+                        window.devicePixelRatio || 1,
+                        2
+                    );
+
+                    width = window.innerWidth;
+                    height = window.innerHeight;
+
+                    introCanvas.width = width * dpr;
+                    introCanvas.height = height * dpr;
+
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                    const amount = Math.min(
+                        150,
+                        Math.max(45, Math.floor(width / 8))
+                    );
+
+                    particles = Array.from(
+                        { length: amount },
+                        () => ({
+                            x: Math.random() * width,
+                            y: Math.random() * height,
+                            size: Math.random() * 1.6 + 0.35,
+                            speed: Math.random() * 0.35 + 0.08,
+                            alpha: Math.random() * 0.6 + 0.2,
+                            phase: Math.random() * Math.PI * 2,
+                            drift: (Math.random() - 0.5) * 0.15
+                        })
+                    );
+                };
+
+                const drawParticles = (time) => {
+                    if (introFinished) return;
+
+                    ctx.clearRect(0, 0, width, height);
+
+                    particles.forEach((particle) => {
+                        particle.y -= particle.speed;
+                        particle.x += particle.drift;
+
+                        if (particle.y < -5) {
+                            particle.y = height + 5;
+                            particle.x = Math.random() * width;
+                        }
+
+                        if (particle.x < -5) {
+                            particle.x = width + 5;
+                        }
+
+                        if (particle.x > width + 5) {
+                            particle.x = -5;
+                        }
+
+                        const pulse = 0.65 +
+                            Math.sin(
+                                time * 0.001 + particle.phase
+                            ) * 0.35;
+
+                        ctx.beginPath();
+
+                        ctx.arc(
+                            particle.x,
+                            particle.y,
+                            particle.size,
+                            0,
+                            Math.PI * 2
+                        );
+
+                        ctx.fillStyle =
+                            `rgba(255, 205, 91, ${
+                                particle.alpha * pulse
+                            })`;
+
+                        ctx.shadowBlur = 12;
+                        ctx.shadowColor = '#ffc629';
+                        ctx.fill();
+                    });
+
+                    ctx.shadowBlur = 0;
+
+                    particlesFrame =
+                        requestAnimationFrame(drawParticles);
+                };
+
+                resizeCanvas();
+
+                particlesFrame =
+                    requestAnimationFrame(drawParticles);
+
+                resizeHandler = resizeCanvas;
+                window.addEventListener('resize', resizeHandler);
+            }
+        }
+
+        // Fermeture et révélation du portfolio.
+        const finishIntro = () => {
+            if (introFinished) return;
+
+            introFinished = true;
+
+            if (progressTimer !== null) {
+                window.clearInterval(progressTimer);
+            }
+
+            if (particlesFrame !== null) {
+                cancelAnimationFrame(particlesFrame);
+            }
+
+            if (resizeHandler) {
+                window.removeEventListener('resize', resizeHandler);
+            }
+
+            setIntroProgress(100);
+
+            loader.classList.add('is-opening');
+
+            window.setTimeout(() => {
+                loader.classList.add('is-hidden');
+                document.body.classList.remove('intro-active');
+
+                window.setTimeout(() => {
+                    loader.remove();
+                }, reduced ? 100 : 1500);
+            }, reduced ? 100 : 1500);
+        };
+
+        // Bouton « Passer l'introduction ».
+        skipIntro?.addEventListener('click', finishIntro);
+
+        // Touche Échap pour passer l'introduction.
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !introFinished) {
+                finishIntro();
+            }
+        });
+
+        // Déroulement de l'expérience.
+        const runIntro = async () => {
+            setIntroProgress(5);
+
+            const resourcesPromise = waitForResources();
+
+            const animationPromise = new Promise((resolve) => {
+                const checkMinimumDuration = () => {
+                    const elapsed = performance.now() - startedAt;
+                    const remaining = minimumDuration - elapsed;
+
+                    if (remaining <= 0) {
+                        resolve();
+                        return;
+                    }
+
+                    window.setTimeout(
+                        checkMinimumDuration,
+                        Math.min(remaining, 250)
+                    );
+                };
+
+                checkMinimumDuration();
+            });
+
+            progressTimer = window.setInterval(() => {
+                if (introFinished) {
+                    window.clearInterval(progressTimer);
+                    return;
+                }
+
+                setIntroProgress(resourceProgress);
+            }, 120);
+
+            await Promise.all([
+                resourcesPromise,
+                animationPromise
+            ]);
+
+            if (!introFinished) {
+                finishIntro();
+            }
+        };
+
+        runIntro().catch(() => {
+            // En cas d'erreur, le bouton de passage reste disponible.
+            setIntroProgress(100);
+        });
+    }
 
     // ==========================================
     // 1. BARRE DE PROGRESSION GÉNÉRALE
@@ -15,14 +349,23 @@
         const max = root.scrollHeight - root.clientHeight;
 
         if (progress) {
-            progress.style.width =
-                `${max > 0 ? root.scrollTop / max * 100 : 0}%`;
+            const percentage = max > 0
+                ? (root.scrollTop / max) * 100
+                : 0;
+
+            progress.style.width = `${percentage}%`;
         }
 
-        header?.classList.toggle('scrolled', root.scrollTop > 12);
+        header?.classList.toggle(
+            'scrolled',
+            root.scrollTop > 12
+        );
     };
 
-    addEventListener('scroll', update, { passive: true });
+    window.addEventListener('scroll', update, {
+        passive: true
+    });
+
     update();
 
     // ==========================================
@@ -30,25 +373,38 @@
     // ==========================================
 
     if (menu && nav) {
-        const close = () => {
+        const closeMenu = () => {
             nav.classList.remove('open');
+
             menu.textContent = '☰';
             menu.setAttribute('aria-expanded', 'false');
         };
 
         menu.addEventListener('click', () => {
-            const open = nav.classList.toggle('open');
+            const isOpen = nav.classList.toggle('open');
 
-            menu.textContent = open ? '×' : '☰';
-            menu.setAttribute('aria-expanded', String(open));
+            menu.textContent = isOpen ? '×' : '☰';
+
+            menu.setAttribute(
+                'aria-expanded',
+                String(isOpen)
+            );
         });
 
-        nav.querySelectorAll('a').forEach((a) => {
-            a.addEventListener('click', close);
+        nav.querySelectorAll('a').forEach((link) => {
+            link.addEventListener('click', closeMenu);
         });
 
         document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape') close();
+            if (event.key === 'Escape') {
+                closeMenu();
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 760) {
+                closeMenu();
+            }
         });
     }
 
@@ -58,11 +414,11 @@
 
     if ('IntersectionObserver' in window) {
         const reveal = new IntersectionObserver(
-            (entries) => {
+            (entries, observer) => {
                 entries.forEach((entry) => {
                     if (entry.isIntersecting) {
                         entry.target.classList.add('visible');
-                        reveal.unobserve(entry.target);
+                        observer.unobserve(entry.target);
                     }
                 });
             },
@@ -72,9 +428,13 @@
             }
         );
 
-        document.querySelectorAll('.reveal').forEach((el, i) => {
-            if (!reduced && el.classList.contains('skill-card')) {
-                el.style.transitionDelay = `${i % 3 * 90}ms`;
+        document.querySelectorAll('.reveal').forEach((el, index) => {
+            if (
+                !reduced &&
+                el.classList.contains('skill-card')
+            ) {
+                el.style.transitionDelay =
+                    `${(index % 3) * 90}ms`;
             }
 
             reveal.observe(el);
@@ -85,25 +445,34 @@
         // ==========================================
 
         const counters = new IntersectionObserver(
-            (entries) => {
+            (entries, observer) => {
                 entries.forEach((entry) => {
                     if (!entry.isIntersecting) return;
 
                     const el = entry.target;
                     const target = Number(el.dataset.count);
+
+                    if (!Number.isFinite(target)) {
+                        observer.unobserve(el);
+                        return;
+                    }
+
                     const start = performance.now();
                     const duration = reduced ? 0 : 950;
 
                     const tick = (now) => {
-                        const t = Math.min(
-                            1,
-                            (now - start) / Math.max(1, duration)
-                        );
+                        const t = duration === 0
+                            ? 1
+                            : Math.min(
+                                1,
+                                (now - start) / duration
+                            );
+
+                        const eased =
+                            1 - Math.pow(1 - t, 4);
 
                         el.textContent = String(
-                            Math.round(
-                                target * (1 - Math.pow(1 - t, 4))
-                            )
+                            Math.round(target * eased)
                         );
 
                         if (t < 1) {
@@ -112,10 +481,12 @@
                     };
 
                     requestAnimationFrame(tick);
-                    counters.unobserve(el);
+                    observer.unobserve(el);
                 });
             },
-            { threshold: 0.7 }
+            {
+                threshold: 0.7
+            }
         );
 
         document.querySelectorAll('[data-count]').forEach((el) => {
@@ -126,20 +497,29 @@
         document.querySelectorAll('.reveal').forEach((el) => {
             el.classList.add('visible');
         });
+
+        document.querySelectorAll('[data-count]').forEach((el) => {
+            el.textContent = el.dataset.count || '0';
+        });
     }
 
     // ==========================================
     // 5. EFFETS 3D SUR LES CARTES EXPERTISES
     // ==========================================
 
-    if (!reduced && matchMedia('(pointer:fine)').matches) {
+    if (
+        !reduced &&
+        window.matchMedia('(pointer: fine)').matches
+    ) {
         document.querySelectorAll('.skill-card').forEach((card) => {
-
             card.addEventListener('pointermove', (event) => {
                 const rect = card.getBoundingClientRect();
 
-                const x = (event.clientX - rect.left) / rect.width - 0.5;
-                const y = (event.clientY - rect.top) / rect.height - 0.5;
+                const x =
+                    (event.clientX - rect.left) / rect.width - 0.5;
+
+                const y =
+                    (event.clientY - rect.top) / rect.height - 0.5;
 
                 card.style.transform = `
                     perspective(900px)
@@ -156,43 +536,60 @@
     }
 
     // ==========================================
-    // 6. GALERIE PHOTO - CARROUSEL
+    // 6. GALERIE PHOTO — CARROUSEL
     // ==========================================
 
     const gallery = document.getElementById('galleryViewport');
     const track = document.getElementById('galleryTrack');
 
     if (gallery && track) {
-        const cards = [...track.querySelectorAll('.gallery-card')];
+        const cards = [
+            ...track.querySelectorAll('.gallery-card')
+        ];
 
-        const current = document.getElementById('galleryCurrent');
-        const bar = document.getElementById('galleryProgress');
+        const current =
+            document.getElementById('galleryCurrent');
 
-        const prev = document.getElementById('galleryPrev');
-        const next = document.getElementById('galleryNext');
+        const bar =
+            document.getElementById('galleryProgress');
+
+        const prev =
+            document.getElementById('galleryPrev');
+
+        const next =
+            document.getElementById('galleryNext');
 
         let activeIndex = 0;
-        let scrollTimer;
+        let scrollTimer = null;
 
-        // Synchronisation du compteur et de la progression
+        // Synchronisation du compteur et de la progression.
         const updateGallery = () => {
             if (!cards.length) {
                 if (current) current.textContent = '00';
                 if (bar) bar.style.width = '0%';
+
+                if (prev) prev.disabled = true;
+                if (next) next.disabled = true;
+
                 return;
             }
 
+            const viewportRect = gallery.getBoundingClientRect();
             const viewportCenter =
-                gallery.getBoundingClientRect().left +
-                gallery.clientWidth / 2;
+                viewportRect.left + viewportRect.width / 2;
 
             let closestIndex = 0;
             let closestDistance = Infinity;
 
             cards.forEach((card, index) => {
                 const rect = card.getBoundingClientRect();
-                const cardCenter = rect.left + rect.width / 2;
-                const distance = Math.abs(viewportCenter - cardCenter);
+
+                const cardCenter =
+                    rect.left + rect.width / 2;
+
+                const distance = Math.abs(
+                    viewportCenter - cardCenter
+                );
 
                 if (distance < closestDistance) {
                     closestDistance = distance;
@@ -217,11 +614,12 @@
             }
 
             if (next) {
-                next.disabled = activeIndex === cards.length - 1;
+                next.disabled =
+                    activeIndex === cards.length - 1;
             }
         };
 
-        // Aller à une photo précise
+        // Aller à une photo précise.
         const goToCard = (index) => {
             if (!cards.length) return;
 
@@ -230,53 +628,89 @@
                 Math.min(cards.length - 1, index)
             );
 
-            cards[target].scrollIntoView({
-                behavior: reduced ? 'auto' : 'smooth',
-                block: 'nearest',
-                inline: 'center'
+            const card = cards[target];
+
+            const galleryRect = gallery.getBoundingClientRect();
+            const cardRect = card.getBoundingClientRect();
+
+            const currentScroll = gallery.scrollLeft;
+
+            const cardOffset =
+                cardRect.left - galleryRect.left;
+
+            const centeredPosition =
+                currentScroll +
+                cardOffset -
+                (gallery.clientWidth - card.clientWidth) / 2;
+
+            gallery.scrollTo({
+                left: Math.max(0, centeredPosition),
+                behavior: reduced ? 'auto' : 'smooth'
             });
 
             activeIndex = target;
+            updateGallery();
         };
 
-        // Bouton précédent
+        // Bouton précédent.
         prev?.addEventListener('click', () => {
             goToCard(activeIndex - 1);
         });
 
-        // Bouton suivant
+        // Bouton suivant.
         next?.addEventListener('click', () => {
             goToCard(activeIndex + 1);
         });
 
-        // Synchronisation lors du défilement manuel
+        // Défilement manuel.
         gallery.addEventListener('scroll', () => {
-            clearTimeout(scrollTimer);
+            if (scrollTimer !== null) {
+                window.clearTimeout(scrollTimer);
+            }
 
-            scrollTimer = setTimeout(() => {
+            scrollTimer = window.setTimeout(() => {
                 updateGallery();
             }, 70);
-        }, { passive: true });
+        }, {
+            passive: true
+        });
 
-        // Adaptation aux changements de taille d'écran
-        addEventListener('resize', updateGallery);
+        // Adaptation aux changements de taille.
+        window.addEventListener('resize', updateGallery);
 
-        // Initialisation
+        // Recalcul après chargement des images.
+        cards.forEach((card) => {
+            const img = card.querySelector('img');
+
+            img?.addEventListener('load', updateGallery, {
+                once: true
+            });
+        });
+
         updateGallery();
 
         // ==========================================
-        // 7. LIGHTBOX - AFFICHAGE GRAND FORMAT
+        // 7. LIGHTBOX — AFFICHAGE GRAND FORMAT
         // ==========================================
 
-        const dialog = document.getElementById('imageLightbox');
-        const large = document.getElementById('lightboxImage');
-        const caption = document.getElementById('lightboxCaption');
-        const closeButton = document.getElementById('lightboxClose');
+        const dialog =
+            document.getElementById('imageLightbox');
+
+        const large =
+            document.getElementById('lightboxImage');
+
+        const caption =
+            document.getElementById('lightboxCaption');
+
+        const closeButton =
+            document.getElementById('lightboxClose');
 
         cards.forEach((card) => {
             const img = card.querySelector('img');
 
-            img?.addEventListener('click', () => {
+            if (!img) return;
+
+            img.addEventListener('click', () => {
                 if (
                     !dialog ||
                     !large ||
@@ -285,17 +719,20 @@
                     return;
                 }
 
-                // Image sélectionnée
                 large.src = img.currentSrc || img.src;
-                large.alt = img.alt || 'Photographie de la galerie';
 
-                // Titre et description
+                large.alt =
+                    img.alt || 'Photographie de la galerie';
+
                 const title =
-                    card.querySelector('h3')?.textContent?.trim() || '';
+                    card.querySelector('h3')
+                        ?.textContent
+                        ?.trim() || '';
 
                 const description =
                     card.querySelector('.gallery-caption p')
-                        ?.textContent?.trim() || '';
+                        ?.textContent
+                        ?.trim() || '';
 
                 if (caption) {
                     caption.textContent = description
@@ -303,21 +740,45 @@
                         : title || img.alt;
                 }
 
-                dialog.showModal();
+                if (!dialog.open) {
+                    dialog.showModal();
+                }
+            });
+
+            // Accessibilité : ouverture au clavier.
+            if (!img.hasAttribute('tabindex')) {
+                img.setAttribute('tabindex', '0');
+            }
+
+            img.addEventListener('keydown', (event) => {
+                if (
+                    event.key === 'Enter' ||
+                    event.key === ' '
+                ) {
+                    event.preventDefault();
+                    img.click();
+                }
             });
         });
 
-        // Fermeture avec le bouton
+        // Fermeture avec le bouton.
         closeButton?.addEventListener('click', () => {
             if (dialog?.open) {
                 dialog.close();
             }
         });
 
-        // Fermeture en cliquant sur le fond
+        // Fermeture en cliquant sur le fond.
         dialog?.addEventListener('click', (event) => {
             if (event.target === dialog) {
                 dialog.close();
+            }
+        });
+
+        // Nettoyage de la source à la fermeture.
+        dialog?.addEventListener('close', () => {
+            if (large) {
+                large.removeAttribute('src');
             }
         });
     }
@@ -329,12 +790,22 @@
     const form = document.querySelector('.contact-form');
 
     form?.addEventListener('submit', () => {
-        const button = form.querySelector('button[type="submit"]');
+        const button = form.querySelector(
+            'button[type="submit"]'
+        );
 
         if (!button || !form.reportValidity()) return;
 
         button.disabled = true;
         button.textContent = 'Envoi en cours…';
+    });
+
+    // ==========================================
+    // 9. MISE À JOUR INITIALE
+    // ==========================================
+
+    window.addEventListener('load', () => {
+        update();
     });
 
 })();
