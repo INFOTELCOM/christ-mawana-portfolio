@@ -32,8 +32,8 @@
         let resizeHandler = null;
 
         const startedAt = performance.now();
-        const minimumDuration = reduced ? 500 : 11000;
-        const maximumWait = reduced ? 2500 : 20000;
+        const minimumDuration = reduced ? 250 : 2600;
+        const maximumWait = reduced ? 700 : 4200;
 
         let resourceProgress = 5;
 
@@ -75,7 +75,7 @@
         // Suivi des ressources réelles de la page.
         const waitForResources = async () => {
             const imageElements = [
-                ...document.querySelectorAll('img')
+                ...document.querySelectorAll('img:not([loading="lazy"])')
             ];
 
             const imageTasks = imageElements.map((img) => {
@@ -276,8 +276,8 @@
 
                 window.setTimeout(() => {
                     loader.remove();
-                }, reduced ? 100 : 1500);
-            }, reduced ? 100 : 1500);
+                }, reduced ? 50 : 550);
+            }, reduced ? 50 : 550);
         };
 
         // Bouton « Passer l'introduction ».
