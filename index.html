@@ -1,45 +1,1084 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="description" content="Portfolio officiel de Christ Mawana — parcours, expertises, projets et contact.">
+    <meta name="author" content="Christ Mawana">
 
-<!-- ==========================================
-     THE INFINITE GATE — INTRODUCTION
-========================================== -->
-<div class="intro-loader" id="introLoader" aria-label="Introduction du portfolio">
-    <canvas class="intro-canvas" id="introCanvas" aria-hidden="true"></canvas>
+    <title>Christ Mawana — Portfolio</title>
 
-    <div class="intro-atmosphere"></div>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <div class="intro-scene">
-        <div class="intro-orbit orbit-one"></div>
-        <div class="intro-orbit orbit-two"></div>
-        <div class="intro-orbit orbit-three"></div>
+    <link rel="stylesheet" href="style.css?v=20261216-6">
+</head>
 
-        <div class="intro-core">
-            <div class="intro-core-inner"></div>
-            <div class="intro-core-flare"></div>
+<body>
+
+    <!-- =========================================
+         THE INFINITE GATE — CINEMATIC INTRO
+    ========================================== -->
+
+    <div
+        class="intro-loader"
+        id="introLoader"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Introduction du portfolio"
+    >
+        <canvas
+            class="intro-canvas"
+            id="introCanvas"
+            aria-hidden="true"
+        ></canvas>
+
+        <div class="intro-atmosphere" aria-hidden="true"></div>
+
+        <div class="intro-scene">
+
+            <div class="intro-orbit orbit-one"></div>
+            <div class="intro-orbit orbit-two"></div>
+            <div class="intro-orbit orbit-three"></div>
+
+            <div class="intro-core">
+                <div class="intro-core-inner"></div>
+                <div class="intro-core-flare"></div>
+            </div>
+
+            <div class="intro-monogram" id="introMonogram">
+                <span>C</span><span>M</span>
+            </div>
+
+            <div class="intro-identity">
+                <div class="intro-overline">
+                    WELCOME TO MY UNIVERSE
+                </div>
+
+                <div class="intro-name">
+                    CHRIST <span>MAWANA</span>
+                </div>
+
+                <div class="intro-subtitle">
+                    TECHNOLOGY · VISION · EXCELLENCE
+                </div>
+            </div>
+
         </div>
 
-        <div class="intro-monogram" id="introMonogram">
-            <span>C</span><span>M</span>
+        <div class="intro-footer">
+
+            <div class="intro-status" id="introStatus">
+                INITIALISATION DE L’EXPÉRIENCE
+            </div>
+
+            <div class="intro-percent" id="introPercent">
+                00%
+            </div>
+
+            <div class="intro-progress-track">
+                <span id="introProgress"></span>
+            </div>
+
         </div>
 
-        <div class="intro-identity">
-            <div class="intro-overline">WELCOME TO MY UNIVERSE</div>
-            <div class="intro-name">CHRIST <span>MAWANA</span></div>
-            <div class="intro-subtitle">TECHNOLOGY · VISION · EXCELLENCE</div>
+        <button
+            class="intro-skip"
+            id="introSkip"
+            type="button"
+            aria-label="Passer l'introduction"
+        >
+            PASSER L’INTRODUCTION <span>↗</span>
+        </button>
+
+        <div class="intro-corner intro-corner-left">
+            CM / 2026
         </div>
+
+        <div class="intro-corner intro-corner-right">
+            INFINITE GATE
+        </div>
+
     </div>
 
-    <div class="intro-footer">
-        <div class="intro-status" id="introStatus">INITIALISATION DE L'EXPÉRIENCE</div>
-        <div class="intro-progress-track">
-            <span id="introProgress"></span>
+
+    <!-- =========================================
+         GLOBAL SCROLL PROGRESS
+    ========================================== -->
+
+    <div class="progress" id="progress"></div>
+
+
+    <!-- =========================================
+         NAVIGATION
+    ========================================== -->
+
+    <header class="nav">
+
+        <div class="nav-container">
+
+            <a href="#top" class="logo" aria-label="Accueil">
+                <span class="logo-mark">CM</span>
+                <span class="logo-text">CHRIST <strong>MAWANA</strong></span>
+            </a>
+
+            <button
+                class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Ouvrir le menu"
+                aria-expanded="false"
+            >
+                <span></span>
+                <span></span>
+            </button>
+
+            <nav class="nav-links" id="navLinks">
+
+                <a href="#top" class="nav-link active">Accueil</a>
+                <a href="#apropos" class="nav-link">À propos</a>
+                <a href="#expertises" class="nav-link">Expertises</a>
+                <a href="#parcours" class="nav-link">Parcours</a>
+                <a href="#galerie" class="nav-link">Galerie</a>
+
+                <a href="#contact" class="nav-cta">
+                    Me contacter <span>↗</span>
+                </a>
+
+            </nav>
+
         </div>
-        <div class="intro-percent" id="introPercent">00%</div>
+
+    </header>
+
+
+    <main>
+
+        <!-- =========================================
+             HERO SECTION
+        ========================================== -->
+
+        <section class="hero" id="top">
+
+            <div class="hero-background">
+                <div class="hero-grid"></div>
+                <div class="hero-glow"></div>
+            </div>
+
+            <div class="container hero-container">
+
+                <div class="hero-content reveal">
+
+                    <div class="hero-eyebrow">
+                        <span class="status-dot"></span>
+                        BIENVENUE DANS MON UNIVERS
+                    </div>
+
+                    <h1 class="hero-title">
+                        Construire
+                        <span>l'avenir</span>
+                        avec vision.
+                    </h1>
+
+                    <p class="hero-description">
+                        Je suis Christ Mawana. Découvrez mon parcours,
+                        mes compétences, mes réalisations et ma vision.
+                    </p>
+
+                    <div class="hero-actions">
+
+                        <a href="#apropos" class="btn btn-primary">
+                            Découvrir mon profil
+                            <span>↗</span>
+                        </a>
+
+                        <a href="#contact" class="btn btn-secondary">
+                            Me contacter
+                        </a>
+
+                    </div>
+
+                    <div class="hero-meta">
+
+                        <div class="hero-meta-item">
+                            <span class="meta-number">01</span>
+                            <span class="meta-label">VISION</span>
+                        </div>
+
+                        <div class="hero-meta-line"></div>
+
+                        <div class="hero-meta-item">
+                            <span class="meta-number">02</span>
+                            <span class="meta-label">CRÉATIVITÉ</span>
+                        </div>
+
+                        <div class="hero-meta-line"></div>
+
+                        <div class="hero-meta-item">
+                            <span class="meta-number">03</span>
+                            <span class="meta-label">EXCELLENCE</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="hero-visual reveal">
+
+                    <div class="hero-image-frame">
+
+                        <div class="hero-image-decoration"></div>
+
+                        <img
+                            src="assets/WhatsApp Image 2026-12-16 at 11.19.59.jpeg"
+                            alt="Portrait de Christ Mawana"
+                            class="hero-image"
+                            fetchpriority="high"
+                        >
+
+                        <div class="hero-image-overlay"></div>
+
+                        <div class="hero-image-label">
+                            <span class="label-line"></span>
+                            <span>CHRIST MAWANA</span>
+                        </div>
+
+                    </div>
+
+                    <div class="floating-card floating-card-top">
+                        <span class="floating-card-icon">✦</span>
+                        <div>
+                            <strong>Créativité</strong>
+                            <small>Une vision tournée vers demain</small>
+                        </div>
+                    </div>
+
+                    <div class="floating-card floating-card-bottom">
+                        <span class="floating-card-icon">↗</span>
+                        <div>
+                            <strong>Ambition</strong>
+                            <small>Transformer les idées en actions</small>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <a href="#apropos" class="hero-scroll" aria-label="Défiler vers le bas">
+                <span>SCROLL TO EXPLORE</span>
+                <span class="scroll-line"></span>
+            </a>
+
+        </section>
+
+
+        <!-- =========================================
+             ABOUT SECTION
+        ========================================== -->
+
+        <section class="section about-section" id="apropos">
+
+            <div class="container">
+
+                <div class="section-heading reveal">
+
+                    <span class="section-kicker">
+                        01 — QUI SUIS-JE ?
+                    </span>
+
+                    <h2 class="section-title">
+                        Au-delà d'un profil,
+                        <span>une vision.</span>
+                    </h2>
+
+                    <p class="section-description">
+                        Une présentation de mon identité, de mes ambitions
+                        et de ce qui guide mon parcours.
+                    </p>
+
+                </div>
+
+
+                <div class="about-grid">
+
+                    <div class="about-main reveal">
+
+                        <div class="about-label">
+                            <span class="about-label-dot"></span>
+                            À PROPOS DE MOI
+                        </div>
+
+                        <h3>
+                            L'ambition de faire
+                            <span>la différence.</span>
+                        </h3>
+
+                        <p>
+                            Je suis Christ Mawana, une personne animée par
+                            la volonté d'apprendre, d'évoluer et de construire
+                            des projets porteurs de sens.
+                        </p>
+
+                        <p>
+                            Mon parcours est guidé par la curiosité,
+                            la créativité, la détermination et l'envie
+                            de transformer les idées en réalisations concrètes.
+                        </p>
+
+                        <a href="#contact" class="text-link">
+                            Échangeons ensemble <span>↗</span>
+                        </a>
+
+                    </div>
+
+
+                    <div class="about-side reveal">
+
+                        <div class="about-stat-card">
+
+                            <span class="stat-index">01</span>
+
+                            <div class="stat-icon">✦</div>
+
+                            <h4>Curiosité</h4>
+
+                            <p>
+                                Apprendre continuellement et explorer
+                                de nouvelles perspectives.
+                            </p>
+
+                        </div>
+
+
+                        <div class="about-stat-card">
+
+                            <span class="stat-index">02</span>
+
+                            <div class="stat-icon">◈</div>
+
+                            <h4>Détermination</h4>
+
+                            <p>
+                                Avancer avec rigueur et persévérance
+                                vers mes objectifs.
+                            </p>
+
+                        </div>
+
+
+                        <div class="about-stat-card">
+
+                            <span class="stat-index">03</span>
+
+                            <div class="stat-icon">◎</div>
+
+                            <h4>Créativité</h4>
+
+                            <p>
+                                Imaginer des solutions originales
+                                et donner vie aux idées.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================================
+             EXPERTISES SECTION
+        ========================================== -->
+
+        <section class="section expertise-section" id="expertises">
+
+            <div class="container">
+
+                <div class="section-heading reveal">
+
+                    <span class="section-kicker">
+                        02 — MES COMPÉTENCES
+                    </span>
+
+                    <h2 class="section-title">
+                        Des compétences
+                        <span>en mouvement.</span>
+                    </h2>
+
+                    <p class="section-description">
+                        Les domaines et qualités qui constituent
+                        mon univers professionnel.
+                    </p>
+
+                </div>
+
+
+                <div class="expertise-grid">
+
+                    <article class="skill-card reveal">
+
+                        <div class="skill-card-top">
+                            <span class="skill-number">01</span>
+                            <span class="skill-symbol">✦</span>
+                        </div>
+
+                        <h3>Créativité</h3>
+
+                        <p>
+                            Imaginer, concevoir et développer des idées
+                            nouvelles avec une approche originale.
+                        </p>
+
+                        <div class="skill-card-bottom">
+                            <span>01 / 04</span>
+                            <span class="skill-arrow">↗</span>
+                        </div>
+
+                    </article>
+
+
+                    <article class="skill-card reveal">
+
+                        <div class="skill-card-top">
+                            <span class="skill-number">02</span>
+                            <span class="skill-symbol">◈</span>
+                        </div>
+
+                        <h3>Communication</h3>
+
+                        <p>
+                            Partager des idées, collaborer et construire
+                            des relations professionnelles solides.
+                        </p>
+
+                        <div class="skill-card-bottom">
+                            <span>02 / 04</span>
+                            <span class="skill-arrow">↗</span>
+                        </div>
+
+                    </article>
+
+
+                    <article class="skill-card reveal">
+
+                        <div class="skill-card-top">
+                            <span class="skill-number">03</span>
+                            <span class="skill-symbol">◎</span>
+                        </div>
+
+                        <h3>Organisation</h3>
+
+                        <p>
+                            Structurer les priorités, gérer les tâches
+                            et avancer avec méthode.
+                        </p>
+
+                        <div class="skill-card-bottom">
+                            <span>03 / 04</span>
+                            <span class="skill-arrow">↗</span>
+                        </div>
+
+                    </article>
+
+
+                    <article class="skill-card reveal">
+
+                        <div class="skill-card-top">
+                            <span class="skill-number">04</span>
+                            <span class="skill-symbol">⌘</span>
+                        </div>
+
+                        <h3>Adaptabilité</h3>
+
+                        <p>
+                            Évoluer dans de nouveaux environnements
+                            et relever des défis avec confiance.
+                        </p>
+
+                        <div class="skill-card-bottom">
+                            <span>04 / 04</span>
+                            <span class="skill-arrow">↗</span>
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================================
+             JOURNEY SECTION
+        ========================================== -->
+
+        <section class="section journey-section" id="parcours">
+
+            <div class="container">
+
+                <div class="section-heading reveal">
+
+                    <span class="section-kicker">
+                        03 — MON PARCOURS
+                    </span>
+
+                    <h2 class="section-title">
+                        Chaque étape
+                        <span>construit la suite.</span>
+                    </h2>
+
+                    <p class="section-description">
+                        Un chemin fait d'apprentissages, d'expériences
+                        et de nouvelles ambitions.
+                    </p>
+
+                </div>
+
+
+                <div class="journey-layout">
+
+                    <div class="journey-intro reveal">
+
+                        <div class="journey-mark">CM.</div>
+
+                        <h3>
+                            L'évolution
+                            <span>est un voyage.</span>
+                        </h3>
+
+                        <p>
+                            Chaque expérience est une occasion de progresser,
+                            de découvrir de nouvelles possibilités
+                            et de construire son avenir.
+                        </p>
+
+                    </div>
+
+
+                    <div class="timeline">
+
+                        <article class="timeline-item reveal">
+
+                            <div class="timeline-point"></div>
+
+                            <div class="timeline-content">
+
+                                <span class="timeline-date">
+                                    MON PARCOURS
+                                </span>
+
+                                <h3>Formation et apprentissage</h3>
+
+                                <p>
+                                    Acquisition de connaissances,
+                                    développement personnel et progression
+                                    à travers les différentes étapes
+                                    de mon parcours.
+                                </p>
+
+                            </div>
+
+                        </article>
+
+
+                        <article class="timeline-item reveal">
+
+                            <div class="timeline-point"></div>
+
+                            <div class="timeline-content">
+
+                                <span class="timeline-date">
+                                    EXPÉRIENCES
+                                </span>
+
+                                <h3>Découverte et réalisation</h3>
+
+                                <p>
+                                    Mise en pratique des connaissances,
+                                    participation à des projets et
+                                    développement de nouvelles compétences.
+                                </p>
+
+                            </div>
+
+                        </article>
+
+
+                        <article class="timeline-item reveal">
+
+                            <div class="timeline-point"></div>
+
+                            <div class="timeline-content">
+
+                                <span class="timeline-date">
+                                    PROCHAINES ÉTAPES
+                                </span>
+
+                                <h3>Construire l'avenir</h3>
+
+                                <p>
+                                    Continuer à apprendre, relever de nouveaux
+                                    défis et contribuer à des projets
+                                    ambitieux.
+                                </p>
+
+                            </div>
+
+                        </article>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================================
+             GALLERY SECTION
+        ========================================== -->
+
+        <section class="section gallery-section" id="galerie">
+
+            <div class="container">
+
+                <div class="section-heading reveal">
+
+                    <span class="section-kicker">
+                        04 — GALERIE
+                    </span>
+
+                    <h2 class="section-title">
+                        Quelques instants,
+                        <span>une histoire.</span>
+                    </h2>
+
+                    <p class="section-description">
+                        Découvrez une sélection de photographies
+                        et de moments de mon univers.
+                    </p>
+
+                </div>
+
+
+                <div class="gallery-wrapper reveal">
+
+                    <div class="gallery-header">
+
+                        <span class="gallery-counter">
+                            <strong id="galleryCurrent">01</strong>
+                            <span>/ 10</span>
+                        </span>
+
+                        <div class="gallery-controls">
+
+                            <button
+                                id="galleryPrev"
+                                class="gallery-control"
+                                type="button"
+                                aria-label="Photo précédente"
+                            >
+                                ←
+                            </button>
+
+                            <button
+                                id="galleryNext"
+                                class="gallery-control"
+                                type="button"
+                                aria-label="Photo suivante"
+                            >
+                                →
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        class="gallery-viewport"
+                        id="galleryViewport"
+                    >
+
+                        <div class="gallery-track" id="galleryTrack">
+
+                            <button
+                                class="gallery-card"
+                                type="button"
+                                data-title="Christ Mawana — 01"
+                                data-description="Un instant de mon univers."
+                            >
+                                <img src="assets/photo-01.jpeg" alt="Christ Mawana — photographie 1" loading="lazy">
+                                <span class="gallery-card-number">01</span>
+                            </button>
+
+                            <button
+                                class="gallery-card"
+                                type="button"
+                                data-title="Christ Mawana — 02"
+                                data-description="Un instant de mon univers."
+                            >
+                                <img src="assets/photo-02.jpeg" alt="Christ Mawana — photographie 2" loading="lazy">
+                                <span class="gallery-card-number">02</span>
+                            </button>
+
+                            <button
+                                class="gallery-card"
+                                type="button"
+                                data-title="Christ Mawana — 03"
+                                data-description="Un instant de mon univers."
+                            >
+                                <img src="assets/photo-03.jpeg" alt="Christ Mawana — photographie 3" loading="lazy">
+                                <span class="gallery-card-number">03</span>
+                            </button>
+
+                            <button
+                                class="gallery-card"
+                                type="button"
+                                data-title="Christ Mawana — 04"
+                                data-description="Un instant de mon univers."
+                            >
+                                <img src="assets/photo-04.jpeg" alt="Christ Mawana — photographie 4" loading="lazy">
+                                <span class="gallery-card-number">04</span>
+                            </button>
+
+                            <button
+                                class="gallery-card"
+                                type="button"
+                                data-title="Christ Mawana — 05"
+                                data-description="Un instant de mon univers."
+                            >
+                                <img src="assets/photo-05.jpeg" alt="Christ Mawana — photographie 5" loading="lazy">
+                                <span class="gallery-card-number">05</span>
+                            </button>
+
+                            <button
+                                class="gallery-card"
+                                type="button"
+                                data-title="Christ Mawana — 06"
+                                data-description="Un instant de mon univers."
+                            >
+                                <img src="assets/photo-06.jpeg" alt="Christ Mawana — photographie 6" loading="lazy">
+                                <span class="gallery-card-number">06</span>
+                            </button>
+
+                            <button
+                                class="gallery-card"
+                                type="button"
+                                data-title="Christ Mawana — 07"
+                                data-description="Un instant de mon univers."
+                            >
+                                <img src="assets/photo-07.jpeg" alt="Christ Mawana — photographie 7" loading="lazy">
+                                <span class="gallery-card-number">07</span>
+                            </button>
+
+                            <button
+                                class="gallery-card"
+                                type="button"
+                                data-title="Christ Mawana — 08"
+                                data-description="Un instant de mon univers."
+                            >
+                                <img src="assets/photo-08.jpeg" alt="Christ Mawana — photographie 8" loading="lazy">
+                                <span class="gallery-card-number">08</span>
+                            </button>
+
+                            <button
+                                class="gallery-card"
+                                type="button"
+                                data-title="Christ Mawana — 09"
+                                data-description="Un instant de mon univers."
+                            >
+                                <img src="assets/photo-09.jpeg" alt="Christ Mawana — photographie 9" loading="lazy">
+                                <span class="gallery-card-number">09</span>
+                            </button>
+
+                            <button
+                                class="gallery-card"
+                                type="button"
+                                data-title="Christ Mawana — 10"
+                                data-description="Un instant de mon univers."
+                            >
+                                <img src="assets/photo-10.jpeg" alt="Christ Mawana — photographie 10" loading="lazy">
+                                <span class="gallery-card-number">10</span>
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="gallery-progress">
+                        <span id="galleryProgress"></span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================================
+             CONTACT SECTION
+        ========================================== -->
+
+        <section class="section contact-section" id="contact">
+
+            <div class="container">
+
+                <div class="contact-panel reveal">
+
+                    <div class="contact-content">
+
+                        <span class="section-kicker">
+                            05 — PRENONS CONTACT
+                        </span>
+
+                        <h2>
+                            Une idée,
+                            un projet ?
+                            <span>Parlons-en.</span>
+                        </h2>
+
+                        <p>
+                            Vous souhaitez échanger, collaborer ou simplement
+                            en savoir davantage ? Je serais ravi de discuter
+                            avec vous.
+                        </p>
+
+                        <div class="contact-details">
+
+                            <a href="mailto:mawanac6@gmail.com">
+                                <span class="contact-detail-icon">✉</span>
+                                <span>
+                                    <small>EMAIL</small>
+                                    <strong>mawanac6@gmail.com</strong>
+                                </span>
+                            </a>
+
+                            <a href="tel:+242068660821">
+                                <span class="contact-detail-icon">☎</span>
+                                <span>
+                                    <small>TÉLÉPHONE</small>
+                                    <strong>+242 06 866 08 21</strong>
+                                </span>
+                            </a>
+
+                            <a
+                                href="https://wa.me/242068660821"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                <span class="contact-detail-icon">↗</span>
+                                <span>
+                                    <small>WHATSAPP</small>
+                                    <strong>Discuter sur WhatsApp</strong>
+                                </span>
+                            </a>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="contact-form-wrapper">
+
+                        <div class="contact-form-heading">
+                            <span>ENVOYER UN MESSAGE</span>
+                            <div class="contact-form-decoration"></div>
+                        </div>
+
+                        <form
+                            class="contact-form"
+                            action="https://formsubmit.co/mawanac6@gmail.com"
+                            method="POST"
+                        >
+
+                            <input
+                                type="hidden"
+                                name="_subject"
+                                value="Nouveau message depuis le portfolio de Christ Mawana"
+                            >
+
+                            <input
+                                type="hidden"
+                                name="_captcha"
+                                value="true"
+                            >
+
+                            <input
+                                type="hidden"
+                                name="_template"
+                                value="table"
+                            >
+
+                            <div class="form-group">
+                                <label for="contactName">Votre nom</label>
+
+                                <input
+                                    type="text"
+                                    id="contactName"
+                                    name="name"
+                                    placeholder="Entrez votre nom"
+                                    required
+                                >
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="contactEmail">Votre adresse email</label>
+
+                                <input
+                                    type="email"
+                                    id="contactEmail"
+                                    name="email"
+                                    placeholder="nom@exemple.com"
+                                    required
+                                >
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="contactSubject">Sujet</label>
+
+                                <input
+                                    type="text"
+                                    id="contactSubject"
+                                    name="subject"
+                                    placeholder="Objet de votre message"
+                                    required
+                                >
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="contactMessage">Votre message</label>
+
+                                <textarea
+                                    id="contactMessage"
+                                    name="message"
+                                    rows="5"
+                                    placeholder="Écrivez votre message ici..."
+                                    required
+                                ></textarea>
+                            </div>
+
+
+                            <button
+                                type="submit"
+                                class="btn btn-primary contact-submit"
+                            >
+                                <span>Envoyer le message</span>
+                                <span>↗</span>
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =========================================
+         FOOTER
+    ========================================== -->
+
+    <footer class="footer">
+
+        <div class="container">
+
+            <div class="footer-main">
+
+                <a href="#top" class="logo footer-logo">
+                    <span class="logo-mark">CM</span>
+                    <span class="logo-text">CHRIST <strong>MAWANA</strong></span>
+                </a>
+
+                <p>
+                    Construire l'avenir avec vision, créativité et excellence.
+                </p>
+
+                <a href="#top" class="footer-back-top">
+                    RETOUR EN HAUT ↑
+                </a>
+
+            </div>
+
+            <div class="footer-bottom">
+
+                <span>
+                    © <span id="currentYear">2026</span> Christ Mawana.
+                    Tous droits réservés.
+                </span>
+
+                <span class="footer-signature">
+                    DESIGNED WITH VISION.
+                </span>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+
+    <!-- =========================================
+         IMAGE LIGHTBOX
+    ========================================== -->
+
+    <div
+        class="image-lightbox"
+        id="imageLightbox"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Visualisation de la photographie"
+        aria-hidden="true"
+    >
+
+        <button
+            class="lightbox-close"
+            id="lightboxClose"
+            type="button"
+            aria-label="Fermer la photographie"
+        >
+            ×
+        </button>
+
+        <div class="lightbox-content">
+
+            <img
+                src=""
+                alt=""
+                id="lightboxImage"
+            >
+
+            <div class="lightbox-caption" id="lightboxCaption"></div>
+
+        </div>
+
     </div>
 
-    <button class="intro-skip" id="introSkip" type="button">
-        PASSER L'INTRODUCTION <span>↗</span>
-    </button>
 
-    <div class="intro-corner intro-corner-left">CM / 2026</div>
-    <div class="intro-corner intro-corner-right">INFINITE GATE</div>
-</div>
+    <!-- =========================================
+         JAVASCRIPT
+    ========================================== -->
+
+    <script src="script.js?v=20261216-6" defer></script>
+
+</body>
+</html>
