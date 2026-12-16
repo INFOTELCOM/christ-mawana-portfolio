@@ -32,8 +32,8 @@
         let resizeHandler = null;
 
         const startedAt = performance.now();
-        const minimumDuration = reduced ? 250 : 2600;
-        const maximumWait = reduced ? 700 : 4200;
+        const minimumDuration = reduced ? 250 : 3400;
+        const maximumWait = reduced ? 700 : 5200;
 
         let resourceProgress = 5;
 
