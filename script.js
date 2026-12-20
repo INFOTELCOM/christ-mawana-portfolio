@@ -1,4 +1,3 @@
-
 (() => {
     'use strict';
 
@@ -798,15 +797,40 @@
 
     const form = document.querySelector('.contact-form');
 
-    form?.addEventListener('submit', () => {
-        const button = form.querySelector(
-            'button[type="submit"]'
-        );
+    form?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        const button = form.querySelector('button[type="submit"]');
+        const status = document.getElementById('form-status');
 
         if (!button || !form.reportValidity()) return;
 
+        const originalText = button.textContent;
         button.disabled = true;
         button.textContent = 'Envoi en cours…';
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: { 'Accept': 'application/json' },
+                body: new FormData(form)
+            });
+            const data = await response.json();
+
+            if (response.ok && data.success) {
+                form.reset();
+                button.textContent = 'Message envoyé ✓';
+                if (status) status.textContent =
+                    'Merci ! Votre message a bien été envoyé.';
+            } else {
+                throw new Error(data.message || 'Erreur');
+            }
+        } catch (error) {
+            button.disabled = false;
+            button.textContent = originalText;
+            if (status) status.textContent =
+                "L'envoi a échoué. Réessayez ou écrivez à mawanac6@gmail.com.";
+        }
     });
 
     // ==========================================
