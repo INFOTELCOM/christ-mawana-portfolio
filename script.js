@@ -750,4 +750,70 @@
         update();
     });
 
+
+    // Contenus publiés depuis le studio privé
+    const cmsRoot = document.getElementById('contenus-admin');
+    const cmsGrid = document.getElementById('cmsContentGrid');
+    const portfolioApi = 'https://christ-mawana-admin.vercel.app/api/content';
+    const safeCmsLink = (value) => {
+        if (typeof value !== 'string') return '';
+        const candidate = value.trim();
+        if (candidate.startsWith('#')) return candidate;
+        try { const parsed = new URL(candidate); return ['https:', 'http:'].includes(parsed.protocol) ? parsed.href : ''; }
+        catch { return ''; }
+    };
+    const cmsText = (tag, className, value) => {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        node.textContent = typeof value === 'string' ? value : '';
+        return node;
+    };
+    const loadPortfolioContent = async () => {
+        if (!cmsRoot || !cmsGrid) return;
+        try {
+            const response = await fetch(portfolioApi, { headers: { Accept: 'application/json' } });
+            if (!response.ok) throw new Error('API indisponible');
+            const payload = await response.json();
+            const entries = Array.isArray(payload.data) ? payload.data : [];
+            const nav = document.getElementById('navLinks');
+            entries.filter((entry) => String(entry.slug || '').startsWith('menu:')).forEach((entry) => {
+                const href = safeCmsLink(entry.content);
+                if (!href || !nav || [...nav.querySelectorAll('a')].some((a) => a.textContent.trim() === entry.title)) return;
+                const anchor = document.createElement('a');
+                anchor.href = href; anchor.textContent = entry.title;
+                if (href.startsWith('http')) { anchor.target = '_blank'; anchor.rel = 'noopener noreferrer'; }
+                nav.insertBefore(anchor, nav.querySelector('.nav-cta'));
+            });
+            const visible = entries.filter((entry) => !['menu','parametres','contact'].includes(String(entry.slug || '').split(':')[0]));
+            if (!visible.length) return;
+            cmsGrid.replaceChildren();
+            visible.forEach((entry) => {
+                const category = String(entry.slug || '').split(':')[0];
+                let data = {};
+                try { const parsed = JSON.parse(entry.content || '{}'); if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) data = parsed; } catch {}
+                const card = document.createElement('article'); card.className = 'cms-card';
+                const labels = {profil:'PROFIL',parcours:'PARCOURS',expertises:'EXPERTISE',projets:'PROJET',citations:'CITATION',galerie:'GALERIE',temoignages:'TÉMOIGNAGE'};
+                card.appendChild(cmsText('span','cms-card-category',labels[category] || 'PUBLICATION'));
+                if (category === 'citations') {
+                    card.appendChild(cmsText('blockquote','cms-quote',data.quote || entry.content || entry.title));
+                    if (data.author) card.appendChild(cmsText('p','cms-author','— ' + data.author));
+                } else {
+                    card.appendChild(cmsText('h3','',entry.title || 'Publication'));
+                    const description = data.description || data.text || data.content || entry.content;
+                    if (description && description !== data.image) card.appendChild(cmsText('p','cms-description',description));
+                }
+                const found = String(entry.content || '').match(/https?:\/\/[^\s]+/);
+                const imageUrl = data.image || data.imageUrl || (category === 'galerie' && found ? found[0] : '');
+                const safeImage = safeCmsLink(imageUrl);
+                if (safeImage) { const image=document.createElement('img'); image.src=safeImage; image.alt=entry.title || 'Image publiée'; image.loading='lazy'; image.decoding='async'; card.prepend(image); }
+                const externalUrl=safeCmsLink(data.url || data.link);
+                if (externalUrl) { const a=document.createElement('a'); a.href=externalUrl; a.textContent='Découvrir ↗'; a.className='cms-card-link'; if(externalUrl.startsWith('http')){a.target='_blank';a.rel='noopener noreferrer';} card.appendChild(a); }
+                cmsGrid.appendChild(card);
+            });
+            cmsRoot.hidden = false;
+            cmsRoot.querySelectorAll('.reveal').forEach((element)=>element.classList.add('visible'));
+        } catch (error) { console.warn('Contenus du studio momentanément indisponibles.',error); }
+    };
+    loadPortfolioContent();
+
 })();
