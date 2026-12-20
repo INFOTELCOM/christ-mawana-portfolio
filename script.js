@@ -551,209 +551,60 @@
     const track = document.getElementById('galleryTrack');
 
     if (gallery && track) {
+        // Duplication des photos pour une boucle continue et sans coupure.
+        [...track.querySelectorAll('.gallery-card')].forEach((card) => {
+            const clone = card.cloneNode(true);
+            clone.setAttribute('aria-hidden', 'true');
+            clone.querySelectorAll('img').forEach((img) => {
+                img.setAttribute('tabindex', '-1');
+            });
+            track.appendChild(clone);
+        });
+
         const cards = [
             ...track.querySelectorAll('.gallery-card')
         ];
 
-        const current =
-            document.getElementById('galleryCurrent');
-
-        const bar =
-            document.getElementById('galleryProgress');
-
-        const prev =
-            document.getElementById('galleryPrev');
-
-        const next =
-            document.getElementById('galleryNext');
-
-        let activeIndex = 0;
-        let scrollTimer = null;
-
-        // Synchronisation du compteur et de la progression.
-        const updateGallery = () => {
-            if (!cards.length) {
-                if (current) current.textContent = '00';
-                if (bar) bar.style.width = '0%';
-
-                if (prev) prev.disabled = true;
-                if (next) next.disabled = true;
-
-                return;
-            }
-
-            const viewportRect = gallery.getBoundingClientRect();
-            const viewportCenter =
-                viewportRect.left + viewportRect.width / 2;
-
-            let closestIndex = 0;
-            let closestDistance = Infinity;
-
-            cards.forEach((card, index) => {
-                const rect = card.getBoundingClientRect();
-
-                const cardCenter =
-                    rect.left + rect.width / 2;
-
-                const distance = Math.abs(
-                    viewportCenter - cardCenter
-                );
-
-                if (distance < closestDistance) {
-                    closestDistance = distance;
-                    closestIndex = index;
-                }
-            });
-
-            activeIndex = closestIndex;
-
-            if (current) {
-                current.textContent =
-                    String(activeIndex + 1).padStart(2, '0');
-            }
-
-            if (bar) {
-                bar.style.width =
-                    `${((activeIndex + 1) / cards.length) * 100}%`;
-            }
-
-            if (prev) {
-                prev.disabled = activeIndex === 0;
-            }
-
-            if (next) {
-                next.disabled =
-                    activeIndex === cards.length - 1;
-            }
+        // Vitesse constante (environ 60 px par seconde) quelle que soit la largeur.
+        const setSpeed = () => {
+            const half = track.offsetWidth / 2;
+            const seconds = Math.max(30, half / 60);
+            track.style.setProperty('--gallery-duration', `${seconds}s`);
         };
 
-        // Aller à une photo précise.
-        const goToCard = (index) => {
-            if (!cards.length) return;
+        setSpeed();
+        window.addEventListener('resize', setSpeed);
+        window.addEventListener('load', setSpeed);
+        track.classList.add('is-looping');
 
-            const target = Math.max(
-                0,
-                Math.min(cards.length - 1, index)
-            );
-
-            const card = cards[target];
-
-            const galleryRect = gallery.getBoundingClientRect();
-            const cardRect = card.getBoundingClientRect();
-
-            const currentScroll = gallery.scrollLeft;
-
-            const cardOffset =
-                cardRect.left - galleryRect.left;
-
-            const centeredPosition =
-                currentScroll +
-                cardOffset -
-                (gallery.clientWidth - card.clientWidth) / 2;
-
-            gallery.scrollTo({
-                left: Math.max(0, centeredPosition),
-                behavior: reduced ? 'auto' : 'smooth'
-            });
-
-            activeIndex = target;
-            updateGallery();
-        };
-
-        // Bouton précédent.
-        prev?.addEventListener('click', () => {
-            goToCard(activeIndex - 1);
-        });
-
-        // Bouton suivant.
-        next?.addEventListener('click', () => {
-            goToCard(activeIndex + 1);
-        });
-
-        // Défilement manuel.
-        gallery.addEventListener('scroll', () => {
-            if (scrollTimer !== null) {
-                window.clearTimeout(scrollTimer);
-            }
-
-            scrollTimer = window.setTimeout(() => {
-                updateGallery();
-            }, 70);
-        }, {
-            passive: true
-        });
-
-        // Adaptation aux changements de taille.
-        window.addEventListener('resize', updateGallery);
-
-        // Recalcul après chargement des images.
-        cards.forEach((card) => {
-            const img = card.querySelector('img');
-
-            img?.addEventListener('load', updateGallery, {
-                once: true
-            });
-        });
-
-        updateGallery();
-
-        // Défilement automatique : une photo toutes les 3 secondes.
-        const AUTO_DELAY = 3000;
-        let autoTimer = null;
-        let inView = true;
-        let paused = false;
-
-        const stopAuto = () => {
-            if (autoTimer !== null) {
-                window.clearInterval(autoTimer);
-                autoTimer = null;
-            }
-        };
-
-        const startAuto = () => {
-            stopAuto();
-            if (paused || !inView || document.hidden || cards.length < 2) return;
-
-            autoTimer = window.setInterval(() => {
-                goToCard(
-                    activeIndex >= cards.length - 1 ? 0 : activeIndex + 1
-                );
-            }, AUTO_DELAY);
-        };
-
+        // Pause au toucher et pendant l'affichage grand format.
         const carousel = gallery.closest('.gallery-carousel') || gallery;
+        const lightboxDialog = document.getElementById('imageLightbox');
+        let resumeTimer = null;
 
-        // Pause au survol / au toucher, reprise ensuite.
-        carousel.addEventListener('mouseenter', () => { paused = true; stopAuto(); });
-        carousel.addEventListener('mouseleave', () => { paused = false; startAuto(); });
-        carousel.addEventListener('touchstart', () => { paused = true; stopAuto(); }, { passive: true });
-        carousel.addEventListener('touchend', () => { paused = false; startAuto(); }, { passive: true });
+        carousel.addEventListener('touchstart', () => {
+            window.clearTimeout(resumeTimer);
+            track.classList.add('is-paused');
+        }, { passive: true });
 
-        // Les boutons relancent le minuteur de 3 secondes.
-        prev?.addEventListener('click', startAuto);
-        next?.addEventListener('click', startAuto);
+        carousel.addEventListener('touchend', () => {
+            window.clearTimeout(resumeTimer);
+            resumeTimer = window.setTimeout(() => {
+                if (!lightboxDialog?.open) {
+                    track.classList.remove('is-paused');
+                }
+            }, 1500);
+        }, { passive: true });
 
-        // Pas de défilement si l'onglet est masqué ou la galerie hors écran.
-        document.addEventListener('visibilitychange', startAuto);
-
-        if ('IntersectionObserver' in window) {
-            new IntersectionObserver((entries) => {
-                inView = entries[0].isIntersecting;
-                startAuto();
-            }, { threshold: 0.2 }).observe(gallery);
-        }
-
-        // Pause pendant l'affichage grand format.
-        const lightboxEl = document.getElementById('imageLightbox');
-        lightboxEl?.addEventListener('close', () => { paused = false; startAuto(); });
         cards.forEach((card) => {
             card.querySelector('img')?.addEventListener('click', () => {
-                paused = true;
-                stopAuto();
+                track.classList.add('is-paused');
             });
         });
 
-        startAuto();
+        lightboxDialog?.addEventListener('close', () => {
+            track.classList.remove('is-paused');
+        });
 
         // ==========================================
         // 7. LIGHTBOX — AFFICHAGE GRAND FORMAT
