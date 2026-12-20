@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="fr">
 <head>
@@ -676,13 +675,13 @@
     </div>
 
     <form class="contact-form reveal"
-          action="https://formsubmit.co/mawanac6@gmail.com"
+          action="https://api.web3forms.com/submit"
           method="POST">
 
-      <input type="hidden" name="_subject" value="Nouveau message depuis le portfolio de Christ MAWANA">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_captcha" value="true">
-      <input type="text" name="_honey" style="display:none">
+      <input type="hidden" name="access_key" value="bd938c8c-73b0-478f-8aea-0cd36e82100c">
+      <input type="hidden" name="subject" value="Nouveau message depuis le portfolio de Christ MAWANA">
+      <input type="hidden" name="from_name" value="Portfolio Christ MAWANA">
+      <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
 
       <div class="form-heading">ENVOYER UN MESSAGE ✳</div>
 
@@ -698,7 +697,7 @@
 
       <label>
         Objet
-        <select name="subject" required>
+        <select name="objet" required>
           <option value="" disabled selected>Choisir un sujet</option>
           <option>Opportunité professionnelle</option>
           <option>Projet / Collaboration</option>
@@ -716,9 +715,8 @@
         Envoyer le message ↗
       </button>
 
-      <p class="form-note">
-        Le formulaire transmet votre message par email. Une confirmation
-        initiale du service de formulaire peut être nécessaire.
+      <p class="form-note" id="form-status" aria-live="polite">
+        Votre message est transmis directement par email à Christ MAWANA.
       </p>
 
     </form>
