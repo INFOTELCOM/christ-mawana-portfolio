@@ -697,6 +697,64 @@
 
         updateGallery();
 
+        // Défilement automatique : une photo toutes les 3 secondes.
+        const AUTO_DELAY = 3000;
+        let autoTimer = null;
+        let inView = true;
+        let paused = false;
+
+        const stopAuto = () => {
+            if (autoTimer !== null) {
+                window.clearInterval(autoTimer);
+                autoTimer = null;
+            }
+        };
+
+        const startAuto = () => {
+            stopAuto();
+            if (paused || !inView || document.hidden || cards.length < 2) return;
+
+            autoTimer = window.setInterval(() => {
+                goToCard(
+                    activeIndex >= cards.length - 1 ? 0 : activeIndex + 1
+                );
+            }, AUTO_DELAY);
+        };
+
+        const carousel = gallery.closest('.gallery-carousel') || gallery;
+
+        // Pause au survol / au toucher, reprise ensuite.
+        carousel.addEventListener('mouseenter', () => { paused = true; stopAuto(); });
+        carousel.addEventListener('mouseleave', () => { paused = false; startAuto(); });
+        carousel.addEventListener('touchstart', () => { paused = true; stopAuto(); }, { passive: true });
+        carousel.addEventListener('touchend', () => { paused = false; startAuto(); }, { passive: true });
+
+        // Les boutons relancent le minuteur de 3 secondes.
+        prev?.addEventListener('click', startAuto);
+        next?.addEventListener('click', startAuto);
+
+        // Pas de défilement si l'onglet est masqué ou la galerie hors écran.
+        document.addEventListener('visibilitychange', startAuto);
+
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver((entries) => {
+                inView = entries[0].isIntersecting;
+                startAuto();
+            }, { threshold: 0.2 }).observe(gallery);
+        }
+
+        // Pause pendant l'affichage grand format.
+        const lightboxEl = document.getElementById('imageLightbox');
+        lightboxEl?.addEventListener('close', () => { paused = false; startAuto(); });
+        cards.forEach((card) => {
+            card.querySelector('img')?.addEventListener('click', () => {
+                paused = true;
+                stopAuto();
+            });
+        });
+
+        startAuto();
+
         // ==========================================
         // 7. LIGHTBOX — AFFICHAGE GRAND FORMAT
         // ==========================================
