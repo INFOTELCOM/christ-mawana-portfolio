@@ -790,8 +790,7 @@
                         const parsed = JSON.parse(entry.content || '{}');
                         if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) data = parsed;
                     } catch {}
-                    const rawImage = data.image || data.imageUrl ||
-                        (String(entry.content || '').match(/https?:\\/\\/[^\\s"]+/) || [])[0] || '';
+                    const rawImage = data.image || data.imageUrl || '';
                     const imageUrl = safeCmsLink(rawImage);
                     if (!imageUrl) return;
 
