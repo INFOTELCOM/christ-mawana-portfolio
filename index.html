@@ -362,43 +362,69 @@
         <i class="timeline-dot"></i>
       </article>
 
-      <div class="training-panel reveal">
-        <h4>FORMATIONS COMPLÉMENTAIRES</h4>
-        <div class="training-grid">
-          <article class="training-card">
-            <span class="training-year">2026</span>
-            <h5>Cybersécurité</h5>
-            <p>ANSSI</p>
-          </article>
-          <article class="training-card">
-            <span class="training-year">2026</span>
-            <h5>Cybersécurité (pfSense)</h5>
-            <p>ADEN</p>
-          </article>
-          <article class="training-card">
-            <span class="training-year">2025</span>
-            <h5>Cisco CCNA–CCNP</h5>
-            <p>GOOD</p>
-          </article>
-          <article class="training-card">
-            <span class="training-year">2024</span>
-            <h5>Réseaux & vidéosurveillance</h5>
-            <p>DIGI CONNECT</p>
-          </article>
-          <article class="training-card">
-            <span class="training-year">2024</span>
-            <h5>Formation anglais</h5>
-            <p>LANGUE</p>
-          </article>
-          <article class="training-card">
-            <span class="training-year">2022</span>
-            <h5>Informatique bureautique</h5>
-            <p>INITIATIVE CONGO</p>
-          </article>
-        </div>
-      </div>
     </div>
 
+  </div>
+
+  <div class="training-panel reveal">
+    <div class="training-head">
+      <div>
+        <span class="training-kicker">FORMATIONS COMPLÉMENTAIRES</span>
+        <h3>Se former, sans s'arrêter.</h3>
+      </div>
+      <span class="training-count">06 formations</span>
+    </div>
+
+    <div class="training-grid">
+      <article class="training-card">
+        <div class="training-top">
+          <span class="training-icon" aria-hidden="true">🛡️</span>
+          <span class="training-year">2026</span>
+        </div>
+        <h5>Cybersécurité</h5>
+        <p>ANSSI</p>
+      </article>
+      <article class="training-card">
+        <div class="training-top">
+          <span class="training-icon" aria-hidden="true">🔐</span>
+          <span class="training-year">2026</span>
+        </div>
+        <h5>Cybersécurité (pfSense)</h5>
+        <p>ADEN</p>
+      </article>
+      <article class="training-card">
+        <div class="training-top">
+          <span class="training-icon" aria-hidden="true">🌐</span>
+          <span class="training-year">2025</span>
+        </div>
+        <h5>Cisco CCNA–CCNP</h5>
+        <p>GOOD</p>
+      </article>
+      <article class="training-card">
+        <div class="training-top">
+          <span class="training-icon" aria-hidden="true">📹</span>
+          <span class="training-year">2024</span>
+        </div>
+        <h5>Réseaux & vidéosurveillance</h5>
+        <p>DIGI CONNECT</p>
+      </article>
+      <article class="training-card">
+        <div class="training-top">
+          <span class="training-icon" aria-hidden="true">🗣️</span>
+          <span class="training-year">2024</span>
+        </div>
+        <h5>Formation anglais</h5>
+        <p>LANGUE</p>
+      </article>
+      <article class="training-card">
+        <div class="training-top">
+          <span class="training-icon" aria-hidden="true">💻</span>
+          <span class="training-year">2022</span>
+        </div>
+        <h5>Informatique bureautique</h5>
+        <p>INITIATIVE CONGO</p>
+      </article>
+    </div>
   </div>
 </section>
 
@@ -417,18 +443,7 @@
 
   <div class="gallery-carousel reveal" aria-label="Galerie des photographies de Christ MAWANA">
 
-    <div class="gallery-toolbar">
-      <span class="gallery-counter">
-        <b id="galleryCurrent">01</b> <i>/</i> 10
-      </span>
-
-      <div class="gallery-controls">
-        <button class="gallery-arrow" type="button" id="galleryPrev" aria-label="Image précédente">←</button>
-        <button class="gallery-arrow" type="button" id="galleryNext" aria-label="Image suivante">→</button>
-      </div>
-    </div>
-
-    <div class="gallery-viewport" id="galleryViewport">
+    <div class="gallery-viewport gallery-marquee" id="galleryViewport">
       <div class="gallery-track" id="galleryTrack">
 
         <!-- PHOTO 01 -->
@@ -602,10 +617,6 @@
         </article>
 
       </div>
-    </div>
-
-    <div class="gallery-progress">
-      <span id="galleryProgress"></span>
     </div>
 
     <p class="gallery-note">
