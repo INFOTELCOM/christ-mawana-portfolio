@@ -701,3 +701,22 @@ body { text-rendering:optimizeLegibility; -webkit-font-smoothing:antialiased; }
 .cms-card-link{display:inline-flex;margin-top:18px;color:#2452df;font-size:12px;font-weight:800}
 @media(max-width:900px){.cms-content-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.cms-content{padding-top:55px;padding-bottom:55px}.cms-content-grid{grid-template-columns:1fr;gap:14px}.cms-card{padding:19px;border-radius:17px}.cms-card>img{width:calc(100% + 38px);height:190px;margin:-19px -19px 18px}}
+
+/* Compétence IA : illustration abstraite et cohérente avec l'identité visuelle */
+.expertise-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.skill-card{min-width:0;padding:21px}
+.skill-card h3{font-size:18px;line-height:1.25}
+.skill-card>p{font-size:12px;line-height:1.7;min-height:100px}
+.skill-card .chips{display:flex;flex-wrap:wrap;gap:6px}
+.skill-card .chips span{font-size:9px;padding:6px 9px}
+.ai-art{display:grid;place-items:center;background:radial-gradient(circle at 50% 50%,#344b8b 0,#14285f 54%,#0b1944 100%);isolation:isolate}
+.ai-core{z-index:2;width:76px;height:76px;border:1px solid #f3c64b;border-radius:23px;display:grid;place-items:center;color:#fff;font:800 25px Sora,sans-serif;letter-spacing:-2px;background:linear-gradient(145deg,#2c4b96,#101f50);box-shadow:0 0 35px #6b8fff55,0 0 0 8px #fff1}
+.ai-orbit{position:absolute;border:1px solid #f3c64b88;border-radius:50%;transform:rotate(-25deg)}
+.orbit-one{width:190px;height:92px}
+.orbit-two{width:135px;height:155px;transform:rotate(38deg);border-color:#9bb5ff88}
+.ai-node{position:absolute;z-index:2;width:31px;height:31px;display:grid;place-items:center;border-radius:10px;background:#fff;color:#1d3677;font-size:16px;box-shadow:0 5px 15px #0003}
+.ai-node-one{top:25px;left:calc(50% - 85px)}
+.ai-node-two{right:calc(50% - 87px);top:45px}
+.ai-node-three{bottom:22px;left:calc(50% - 15px)}
+@media(max-width:1050px){.expertise-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.expertise-grid{grid-template-columns:1fr}.skill-card>p{min-height:0}}
