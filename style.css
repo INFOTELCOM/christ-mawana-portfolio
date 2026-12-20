@@ -158,15 +158,23 @@ button,a{-webkit-tap-highlight-color:transparent}
 .timeline-item h3{margin:10px 0 5px;color:var(--navy);font:800 18px Sora,sans-serif;letter-spacing:-.035em}
 .timeline-item h4{margin:0 0 12px;color:#697590;font-size:12px;font-weight:800}
 .timeline-item p{margin:0;color:var(--muted);font-size:13px;line-height:1.8}
-.training-panel{margin-top:28px}
-.training-panel>h4{margin:0 0 14px;color:var(--navy);font:500 10px 'DM Mono',monospace;letter-spacing:.12em}
-.training-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
-.training-card{position:relative;display:flex;flex-direction:column;gap:6px;padding:18px 18px 18px 22px;border:1.5px solid #d5dcef;border-radius:16px;background:#fff;box-shadow:0 8px 24px #0a1a4f0d;transition:transform .35s var(--ease),box-shadow .35s,border-color .35s}
-.training-card:before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:4px;border-radius:0 4px 4px 0;background:var(--sun)}
-.training-card:hover{transform:translateY(-4px);border-color:var(--blue);box-shadow:0 18px 40px #0a1a4f1f}
-.training-year{align-self:flex-start;padding:4px 10px;border-radius:999px;background:#eaf0ff;color:var(--blue);font:500 11px 'DM Mono',monospace;letter-spacing:.08em}
-.training-card h5{margin:4px 0 0;color:var(--navy);font-size:15px;line-height:1.3}
-.training-card p{margin:0;color:#56617c;font:500 11px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
+.training-panel{margin-top:60px;padding:clamp(22px,3.4vw,42px);border:2px solid #d3dbf0;border-radius:32px;background:linear-gradient(160deg,#fff 0%,#f1f5fe 100%);box-shadow:0 26px 70px #0a19480f}
+.training-head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:28px}
+.training-kicker{display:block;margin-bottom:8px;color:var(--blue);font:500 10px 'DM Mono',monospace;letter-spacing:.16em}
+.training-head h3{margin:0;color:var(--navy);font:800 clamp(22px,3vw,30px) Sora,sans-serif;letter-spacing:-.04em}
+.training-count{padding:8px 14px;border:1.5px solid #cfd8ef;border-radius:999px;background:#fff;color:var(--navy);font:500 11px 'DM Mono',monospace;letter-spacing:.1em}
+.training-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.training-card{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:6px;padding:22px;border:2px solid #dfe6f6;border-radius:24px;background:#fff;box-shadow:0 10px 30px #0a19480a;transition:transform .4s var(--ease),box-shadow .4s,border-color .4s}
+.training-card:after{content:"";position:absolute;left:22px;right:22px;bottom:0;height:4px;border-radius:4px 4px 0 0;background:var(--sun);transform:scaleX(.18);transform-origin:left;transition:transform .5s var(--ease)}
+.training-card:hover{transform:translateY(-6px);border-color:var(--blue);box-shadow:0 22px 50px #0a19481f}
+.training-card:hover:after{transform:scaleX(1)}
+.training-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.training-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:linear-gradient(145deg,#172e76,#0a1a4f);font-size:24px;box-shadow:0 10px 22px #0a1a4f33}
+.training-year{padding:6px 12px;border-radius:999px;background:#eaf0ff;color:var(--blue);font:600 12px 'DM Mono',monospace;letter-spacing:.08em}
+.training-card h5{margin:0;color:var(--navy);font:800 18px/1.25 Sora,sans-serif;letter-spacing:-.03em}
+.training-card p{margin:2px 0 6px;color:#66718d;font:500 11px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
+@media(max-width:900px){.training-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.training-grid{grid-template-columns:1fr}.training-panel{border-radius:24px}}
 .gallery{max-width:none;background:#eef1f8}
 .gallery>.section-label,.gallery>.section-heading,.gallery>.gallery-grid{max-width:1228px;margin-left:auto;margin-right:auto}
 .gallery-grid{display:grid;grid-template-columns:1.25fr 1fr 1fr;align-items:stretch;gap:18px}
@@ -634,3 +642,19 @@ body { text-rendering:optimizeLegibility; -webkit-font-smoothing:antialiased; }
   }
   .hero::before { animation:none!important; }
 }
+
+/* === Galerie — défilement continu de gauche à droite === */
+.gallery-carousel{max-width:none;padding:0;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.gallery-viewport,.gallery-marquee{overflow:hidden;scroll-snap-type:none;scroll-behavior:auto;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding:22px 0 60px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
+.gallery-track{display:flex;align-items:flex-start;width:max-content;gap:0;padding:0}
+.gallery-track.is-looping{animation:galleryRight var(--gallery-duration,70s) linear infinite;will-change:transform}
+.gallery-track.is-paused{animation-play-state:paused}
+@media(hover:hover){.gallery-carousel:hover .gallery-track{animation-play-state:paused}}
+@keyframes galleryRight{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
+.gallery-track .gallery-card{flex:0 0 auto;width:clamp(250px,26vw,330px);margin:0 26px 0 0;scroll-snap-align:none;border:1px solid #e1e6f0;border-radius:28px;background:#fff;box-shadow:0 18px 44px #0a194814;transform:rotate(-1.6deg);transition:transform .5s var(--ease),box-shadow .5s,border-color .5s;cursor:zoom-in}
+.gallery-track .gallery-card:nth-child(even){margin-top:42px;transform:rotate(1.6deg)}
+.gallery-track .gallery-card:hover{transform:rotate(0) translateY(-10px) scale(1.035);box-shadow:0 34px 70px #0a194833;border-color:#b9c8f3;position:relative;z-index:3}
+.gallery-track .gallery-photo{height:clamp(240px,24vw,300px);border-radius:0}
+.gallery-track .gallery-caption{min-height:128px}
+@media(max-width:760px){.gallery-track .gallery-card{width:72vw;max-width:300px;margin-right:18px}.gallery-track .gallery-card:nth-child(even){margin-top:28px}}
+@media(prefers-reduced-motion:reduce){.gallery-track .gallery-card{transition:none!important}}
