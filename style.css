@@ -720,3 +720,22 @@ body { text-rendering:optimizeLegibility; -webkit-font-smoothing:antialiased; }
 .ai-node-three{bottom:22px;left:calc(50% - 15px)}
 @media(max-width:1050px){.expertise-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.expertise-grid{grid-template-columns:1fr}.skill-card>p{min-height:0}}
+
+
+/* Contenus synchronisés : chaque ajout reste dans sa rubrique dédiée */
+.cms-inline-grid,.cms-dynamic-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:30px}
+.cms-content-card{position:relative;min-width:0;padding:24px;border:1px solid #e4e9f4;border-radius:22px;background:#fff;box-shadow:0 16px 42px rgba(10,25,72,.07);overflow:hidden}
+.cms-content-image{display:block;width:calc(100% + 48px);max-width:none;height:210px;object-fit:cover;margin:-24px -24px 22px}
+.cms-content-card h3{margin:0 0 12px;color:#0a1948;font:800 19px/1.3 Sora,sans-serif}
+.cms-content-card p{color:#697590;font-size:13px;line-height:1.8}
+.cms-content-card .cms-card-category{display:inline-block;margin-bottom:12px;color:#2452df;font:500 10px 'DM Mono',monospace;letter-spacing:.15em}
+.cms-content-card .cms-quote{margin:10px 0;color:#17264d;font:700 19px/1.5 Sora,serif}
+.cms-content-card .cms-author{font-weight:700}
+.cms-content-card .cms-card-link{display:inline-flex;margin-top:15px;color:#2452df;font-size:12px;font-weight:800}
+.cms-skill-card .skill-visual{display:grid;place-items:center;min-height:130px}
+.cms-skill-card .ai-core{position:relative;display:grid;place-items:center;width:70px;height:70px;border:1px solid #6c8cff;border-radius:50%;color:#2452df;font-size:28px;background:#eef3ff}
+.cms-dynamic-section{padding-top:75px;padding-bottom:75px}
+.cms-timeline-item{margin-top:16px}
+.cms-gallery-card .gallery-photo img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+@media(max-width:900px){.cms-inline-grid,.cms-dynamic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.cms-inline-grid,.cms-dynamic-grid{grid-template-columns:1fr;gap:14px}.cms-content-card{padding:19px;border-radius:17px}.cms-content-image{width:calc(100% + 38px);height:190px;margin:-19px -19px 18px}.cms-dynamic-section{padding-top:55px;padding-bottom:55px}}
