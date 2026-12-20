@@ -775,6 +775,78 @@
             if (!response.ok) throw new Error('API indisponible');
             const payload = await response.json();
             const entries = Array.isArray(payload.data) ? payload.data : [];
+
+            // Les publications Galerie rejoignent le carrousel photo principal.
+            const galleryTrack = document.getElementById('galleryTrack');
+            const galleryViewport = document.getElementById('galleryViewport');
+            const galleryEntries = entries.filter((entry) =>
+                String(entry.slug || '').startsWith('galerie:')
+            );
+            if (galleryTrack && galleryEntries.length) {
+                const firstClone = galleryTrack.querySelector('.gallery-card[aria-hidden="true"]');
+                galleryEntries.forEach((entry, index) => {
+                    let data = {};
+                    try {
+                        const parsed = JSON.parse(entry.content || '{}');
+                        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) data = parsed;
+                    } catch {}
+                    const rawImage = data.image || data.imageUrl ||
+                        (String(entry.content || '').match(/https?:\\/\\/[^\\s"]+/) || [])[0] || '';
+                    const imageUrl = safeCmsLink(rawImage);
+                    if (!imageUrl) return;
+
+                    const card = document.createElement('article');
+                    card.className = 'gallery-card cms-gallery-card';
+                    const photo = document.createElement('div');
+                    photo.className = 'gallery-photo';
+                    const image = document.createElement('img');
+                    image.src = imageUrl;
+                    image.alt = entry.title || 'Photographie publiée';
+                    image.loading = 'lazy';
+                    image.decoding = 'async';
+                    image.tabIndex = 0;
+                    photo.appendChild(image);
+                    photo.appendChild(cmsText('span', 'art-label', String(index + 11).padStart(2, '0') + ' / GALERIE'));
+                    const captionBlock = document.createElement('div');
+                    captionBlock.className = 'gallery-caption';
+                    captionBlock.appendChild(cmsText('span', '','PUBLICATION DU PORTFOLIO'));
+                    captionBlock.appendChild(cmsText('h3', '', entry.title || 'Nouvelle photographie'));
+                    if (data.description || data.text) {
+                        captionBlock.appendChild(cmsText('p', '', data.description || data.text));
+                    }
+                    card.append(photo, captionBlock);
+
+                    // Insérer dans la première moitié du carrousel, avant ses clones.
+                    if (firstClone) galleryTrack.insertBefore(card, firstClone);
+                    else galleryTrack.appendChild(card);
+                    const clone = card.cloneNode(true);
+                    clone.setAttribute('aria-hidden', 'true');
+                    clone.querySelectorAll('img').forEach((img) => img.setAttribute('tabindex', '-1'));
+                    galleryTrack.appendChild(clone);
+
+                    const openPhoto = () => {
+                        const dialog = document.getElementById('imageLightbox');
+                        const large = document.getElementById('lightboxImage');
+                        const caption = document.getElementById('lightboxCaption');
+                        if (!dialog || !large || typeof dialog.showModal !== 'function') return;
+                        large.src = imageUrl;
+                        large.alt = image.alt;
+                        if (caption) caption.textContent = entry.title || image.alt;
+                        galleryTrack.classList.add('is-paused');
+                        if (!dialog.open) dialog.showModal();
+                    };
+                    image.addEventListener('click', openPhoto);
+                    image.addEventListener('keydown', (event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            openPhoto();
+                        }
+                    });
+                });
+                // Recalcule la durée de défilement après l'ajout des nouvelles photos.
+                window.dispatchEvent(new Event('resize'));
+            }
+
             const nav = document.getElementById('navLinks');
             entries.filter((entry) => String(entry.slug || '').startsWith('menu:')).forEach((entry) => {
                 const href = safeCmsLink(entry.content);
@@ -784,7 +856,7 @@
                 if (href.startsWith('http')) { anchor.target = '_blank'; anchor.rel = 'noopener noreferrer'; }
                 nav.insertBefore(anchor, nav.querySelector('.nav-cta'));
             });
-            const visible = entries.filter((entry) => !['menu','parametres','contact'].includes(String(entry.slug || '').split(':')[0]));
+            const visible = entries.filter((entry) => !['menu','parametres','contact','galerie'].includes(String(entry.slug || '').split(':')[0]));
             if (!visible.length) return;
             cmsGrid.replaceChildren();
             visible.forEach((entry) => {
