@@ -751,139 +751,137 @@
     });
 
 
-    // Contenus publiés depuis le studio privé
-    const cmsRoot = document.getElementById('contenus-admin');
-    const cmsGrid = document.getElementById('cmsContentGrid');
+    // Synchronisation du studio : chaque rubrique rejoint sa section dédiée.
     const portfolioApi = 'https://christ-mawana-admin.vercel.app/api/content';
     const safeCmsLink = (value) => {
         if (typeof value !== 'string') return '';
-        const candidate = value.trim();
-        if (candidate.startsWith('#')) return candidate;
-        try { const parsed = new URL(candidate); return ['https:', 'http:'].includes(parsed.protocol) ? parsed.href : ''; }
+        try { const u = new URL(value.trim(), window.location.href); return ['https:','http:'].includes(u.protocol) ? u.href : ''; }
         catch { return ''; }
     };
-    const cmsText = (tag, className, value) => {
+    const makeNode = (tag, cls, value) => {
         const node = document.createElement(tag);
-        if (className) node.className = className;
-        node.textContent = typeof value === 'string' ? value : '';
+        if (cls) node.className = cls;
+        if (value != null) node.textContent = String(value);
         return node;
     };
+    const parseEntry = (entry) => {
+        try {
+            const value = JSON.parse(entry.content || '{}');
+            return value && typeof value === 'object' && !Array.isArray(value) ? value : { description: String(entry.content || '') };
+        } catch { return { description: String(entry.content || '') }; }
+    };
+    const addCmsCard = (container, entry, category, index) => {
+        const data = parseEntry(entry);
+        const card = makeNode('article', category === 'expertises' ? 'skill-card reveal cms-skill-card' : 'cms-content-card reveal');
+        if (category === 'expertises') {
+            card.append(makeNode('div','card-top',String(index + 1).padStart(2,'0') + ' / ' + (data.kicker || 'EXPERTISE')));
+            const visual = makeNode('div','skill-visual ai-art');
+            visual.append(makeNode('div','ai-core',data.icon || '✳'));
+            card.append(visual);
+            card.append(makeNode('h3','',entry.title));
+            card.append(makeNode('p','',data.description || data.text || ''));
+            const chips = makeNode('div','chips');
+            (Array.isArray(data.skills) ? data.skills : []).forEach(x => chips.append(makeNode('span','',x)));
+            if (chips.childElementCount) card.append(chips);
+        } else {
+            const imageUrl = safeCmsLink(data.image || data.imageUrl);
+            if (imageUrl) {
+                const img = makeNode('img','cms-content-image');
+                img.src = imageUrl; img.alt = entry.title || 'Illustration'; img.loading = 'lazy'; img.decoding = 'async';
+                card.append(img);
+            }
+            card.append(makeNode('span','cms-card-category',category.toUpperCase()));
+            if (category === 'citations') {
+                card.append(makeNode('blockquote','cms-quote',data.quote || data.description || entry.title));
+                if (data.author) card.append(makeNode('p','cms-author','— ' + data.author));
+            } else {
+                card.append(makeNode('h3','',entry.title || 'Publication'));
+                const description = data.description || data.text || data.content;
+                if (description) card.append(makeNode('p','cms-description',description));
+            }
+            const href = safeCmsLink(data.url || data.link);
+            if (href) {
+                const link = makeNode('a','cms-card-link','Découvrir ↗');
+                link.href = href; if (/^https?:/.test(href)) { link.target='_blank'; link.rel='noopener noreferrer'; }
+                card.append(link);
+            }
+        }
+        container.append(card);
+    };
+    const ensureSection = (id, label, title, before) => {
+        let section = document.getElementById(id);
+        if (section) return section;
+        section = makeNode('section','section-wrap cms-dynamic-section');
+        section.id = id;
+        section.append(makeNode('div','section-label reveal',label));
+        const heading = makeNode('div','section-heading reveal');
+        heading.append(makeNode('h2','',title));
+        section.append(heading);
+        const grid = makeNode('div','cms-dynamic-grid');
+        section.append(grid);
+        (before || document.querySelector('footer') || document.body).before(section);
+        return section;
+    };
     const loadPortfolioContent = async () => {
-        if (!cmsRoot || !cmsGrid) return;
         try {
             const response = await fetch(portfolioApi, { headers: { Accept: 'application/json' } });
             if (!response.ok) throw new Error('API indisponible');
             const payload = await response.json();
             const entries = Array.isArray(payload.data) ? payload.data : [];
-
-            // Les publications Galerie rejoignent le carrousel photo principal.
             const galleryTrack = document.getElementById('galleryTrack');
-            const galleryViewport = document.getElementById('galleryViewport');
-            const galleryEntries = entries.filter((entry) =>
-                String(entry.slug || '').startsWith('galerie:')
-            );
-            if (galleryTrack && galleryEntries.length) {
-                const firstClone = galleryTrack.querySelector('.gallery-card[aria-hidden="true"]');
+            const galleryEntries = entries.filter(e => String(e.slug || '').startsWith('galerie:'));
+            if (galleryTrack) {
+                galleryTrack.querySelectorAll('.cms-gallery-card').forEach(n => n.remove());
                 galleryEntries.forEach((entry, index) => {
-                    let data = {};
-                    try {
-                        const parsed = JSON.parse(entry.content || '{}');
-                        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) data = parsed;
-                    } catch {}
-                    const rawImage = data.image || data.imageUrl || '';
-                    const imageUrl = safeCmsLink(rawImage);
+                    const data = parseEntry(entry);
+                    const imageUrl = safeCmsLink(data.image || data.imageUrl || String(entry.content || '').match(/https?:\/\/[^\s"']+/)?.[0]);
                     if (!imageUrl) return;
-
-                    const card = document.createElement('article');
-                    card.className = 'gallery-card cms-gallery-card';
-                    const photo = document.createElement('div');
-                    photo.className = 'gallery-photo';
-                    const image = document.createElement('img');
-                    image.src = imageUrl;
-                    image.alt = entry.title || 'Photographie publiée';
-                    image.loading = 'lazy';
-                    image.decoding = 'async';
-                    image.tabIndex = 0;
-                    photo.appendChild(image);
-                    photo.appendChild(cmsText('span', 'art-label', String(index + 11).padStart(2, '0') + ' / GALERIE'));
-                    const captionBlock = document.createElement('div');
-                    captionBlock.className = 'gallery-caption';
-                    captionBlock.appendChild(cmsText('span', '','PUBLICATION DU PORTFOLIO'));
-                    captionBlock.appendChild(cmsText('h3', '', entry.title || 'Nouvelle photographie'));
-                    if (data.description || data.text) {
-                        captionBlock.appendChild(cmsText('p', '', data.description || data.text));
-                    }
-                    card.append(photo, captionBlock);
-
-                    // Insérer dans la première moitié du carrousel, avant ses clones.
-                    if (firstClone) galleryTrack.insertBefore(card, firstClone);
-                    else galleryTrack.appendChild(card);
-                    const clone = card.cloneNode(true);
-                    clone.setAttribute('aria-hidden', 'true');
-                    clone.querySelectorAll('img').forEach((img) => img.setAttribute('tabindex', '-1'));
-                    galleryTrack.appendChild(clone);
-
-                    const openPhoto = () => {
-                        const dialog = document.getElementById('imageLightbox');
-                        const large = document.getElementById('lightboxImage');
-                        const caption = document.getElementById('lightboxCaption');
-                        if (!dialog || !large || typeof dialog.showModal !== 'function') return;
-                        large.src = imageUrl;
-                        large.alt = image.alt;
-                        if (caption) caption.textContent = entry.title || image.alt;
-                        galleryTrack.classList.add('is-paused');
-                        if (!dialog.open) dialog.showModal();
-                    };
-                    image.addEventListener('click', openPhoto);
-                    image.addEventListener('keydown', (event) => {
-                        if (event.key === 'Enter' || event.key === ' ') {
-                            event.preventDefault();
-                            openPhoto();
-                        }
-                    });
+                    const card = makeNode('article','gallery-card cms-gallery-card');
+                    const photo = makeNode('div','gallery-photo');
+                    const image = makeNode('img','');
+                    image.src=imageUrl; image.alt=entry.title || 'Photographie publiée'; image.loading='lazy'; image.decoding='async'; image.tabIndex=0;
+                    photo.append(image,makeNode('span','art-label',String(index+11).padStart(2,'0')+' / GALERIE'));
+                    const caption=makeNode('div','gallery-caption');
+                    caption.append(makeNode('span','','PUBLICATION DU PORTFOLIO'),makeNode('h3','',entry.title || 'Nouvelle photographie'));
+                    if(data.description || data.text) caption.append(makeNode('p','',data.description || data.text));
+                    card.append(photo,caption);
+                    const firstClone=galleryTrack.querySelector('.gallery-card[aria-hidden="true"]');
+                    galleryTrack.insertBefore(card,firstClone || null);
+                    const clone=card.cloneNode(true); clone.setAttribute('aria-hidden','true'); clone.querySelectorAll('img').forEach(img=>img.tabIndex=-1); galleryTrack.append(clone);
+                    const open=()=>{const dialog=document.getElementById('imageLightbox'),large=document.getElementById('lightboxImage'),cap=document.getElementById('lightboxCaption');if(!dialog||!large||typeof dialog.showModal!=='function')return;large.src=imageUrl;large.alt=image.alt;if(cap)cap.textContent=entry.title||image.alt;if(!dialog.open)dialog.showModal();};
+                    image.addEventListener('click',open); image.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
                 });
-                // Recalcule la durée de défilement après l'ajout des nouvelles photos.
                 window.dispatchEvent(new Event('resize'));
             }
-
-            const nav = document.getElementById('navLinks');
-            entries.filter((entry) => String(entry.slug || '').startsWith('menu:')).forEach((entry) => {
-                const href = safeCmsLink(entry.content);
-                if (!href || !nav || [...nav.querySelectorAll('a')].some((a) => a.textContent.trim() === entry.title)) return;
-                const anchor = document.createElement('a');
-                anchor.href = href; anchor.textContent = entry.title;
-                if (href.startsWith('http')) { anchor.target = '_blank'; anchor.rel = 'noopener noreferrer'; }
-                nav.insertBefore(anchor, nav.querySelector('.nav-cta'));
+            const nav=document.getElementById('navLinks');
+            entries.filter(e=>String(e.slug||'').startsWith('menu:')).forEach(e=>{
+                const href=safeCmsLink(e.content); if(!href||!nav||[...nav.querySelectorAll('a')].some(a=>a.textContent.trim()===e.title))return;
+                const a=makeNode('a','',e.title);a.href=href;if(/^https?:/.test(href)){a.target='_blank';a.rel='noopener noreferrer';}nav.insertBefore(a,nav.querySelector('.nav-cta'));
             });
-            const visible = entries.filter((entry) => !['menu','parametres','contact','galerie'].includes(String(entry.slug || '').split(':')[0]));
-            if (!visible.length) return;
-            cmsGrid.replaceChildren();
-            visible.forEach((entry) => {
-                const category = String(entry.slug || '').split(':')[0];
-                let data = {};
-                try { const parsed = JSON.parse(entry.content || '{}'); if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) data = parsed; } catch {}
-                const card = document.createElement('article'); card.className = 'cms-card';
-                const labels = {profil:'PROFIL',parcours:'PARCOURS',expertises:'EXPERTISE',projets:'PROJET',citations:'CITATION',galerie:'GALERIE',temoignages:'TÉMOIGNAGE'};
-                card.appendChild(cmsText('span','cms-card-category',labels[category] || 'PUBLICATION'));
-                if (category === 'citations') {
-                    card.appendChild(cmsText('blockquote','cms-quote',data.quote || entry.content || entry.title));
-                    if (data.author) card.appendChild(cmsText('p','cms-author','— ' + data.author));
-                } else {
-                    card.appendChild(cmsText('h3','',entry.title || 'Publication'));
-                    const description = data.description || data.text || data.content || entry.content;
-                    if (description && description !== data.image) card.appendChild(cmsText('p','cms-description',description));
-                }
-                const found = String(entry.content || '').match(/https?:\/\/[^\s]+/);
-                const imageUrl = data.image || data.imageUrl || (category === 'galerie' && found ? found[0] : '');
-                const safeImage = safeCmsLink(imageUrl);
-                if (safeImage) { const image=document.createElement('img'); image.src=safeImage; image.alt=entry.title || 'Image publiée'; image.loading='lazy'; image.decoding='async'; card.prepend(image); }
-                const externalUrl=safeCmsLink(data.url || data.link);
-                if (externalUrl) { const a=document.createElement('a'); a.href=externalUrl; a.textContent='Découvrir ↗'; a.className='cms-card-link'; if(externalUrl.startsWith('http')){a.target='_blank';a.rel='noopener noreferrer';} card.appendChild(a); }
-                cmsGrid.appendChild(card);
+            const byCategory={};
+            entries.forEach(e=>{if(e.status && e.status!=='published')return;const cat=String(e.slug||'').split(':')[0];if(!byCategory[cat])byCategory[cat]=[];byCategory[cat].push(e);});
+            // Compétences : directement dans la grille des expertises.
+            const skills=document.querySelector('.expertise-grid');
+            if(skills){skills.querySelectorAll('.cms-skill-card').forEach(n=>n.remove());(byCategory.expertises||[]).forEach((e,i)=>addCmsCard(skills,e,'expertises',i));}
+            // Profil : dans la section À propos.
+            const about=document.getElementById('apropos');
+            if(about&&(byCategory.profil||[]).length){let grid=about.querySelector('.cms-inline-grid');if(!grid){grid=makeNode('div','cms-inline-grid');about.append(grid);}grid.replaceChildren();byCategory.profil.forEach((e,i)=>addCmsCard(grid,e,'profil',i));}
+            // Parcours et formations : dans la chronologie existante.
+            const timeline=document.querySelector('#parcours .timeline');
+            if(timeline){timeline.querySelectorAll('.cms-timeline-item').forEach(n=>n.remove());(byCategory.parcours||[]).forEach((e,i)=>{const d=parseEntry(e),item=makeNode('article','timeline-item reveal cms-timeline-item');item.append(makeNode('span','timeline-icon','✦'),makeNode('div','timeline-date',d.date||d.period||'PARCOURS'),makeNode('h3','',e.title),makeNode('p','',d.description||d.text||''));timeline.append(item);});}
+            // Rubriques sans emplacement préexistant : chacune reçoit sa propre section.
+            const gallerySection=document.getElementById('galerie');
+            [['projets','projets','06 — PROJETS','Projets & réalisations'],['citations','citations','— CITATIONS','Pensées & citations'],['temoignages','temoignages','— TÉMOIGNAGES','Ils témoignent'],['contact','contact-cms','— CONTACT','Contact & informations']].forEach(([cat,id,label,title])=>{
+                const items=byCategory[cat]||[];
+                let section=document.getElementById(id);
+                if(!items.length){if(section?.classList.contains('cms-dynamic-section'))section.remove();return;}
+                section=ensureSection(id,label,title,gallerySection);
+                let grid=section.querySelector('.cms-dynamic-grid');if(!grid){grid=makeNode('div','cms-dynamic-grid');section.append(grid);}grid.replaceChildren();
+                items.forEach((e,i)=>addCmsCard(grid,e,cat,i));
             });
-            cmsRoot.hidden = false;
-            cmsRoot.querySelectorAll('.reveal').forEach((element)=>element.classList.add('visible'));
-        } catch (error) { console.warn('Contenus du studio momentanément indisponibles.',error); }
+            const settings=byCategory.parametres||[];
+            settings.forEach(e=>{const d=parseEntry(e);if(d.siteTitle)document.title=d.siteTitle;});
+        } catch(error) { console.warn('Contenus du studio momentanément indisponibles.',error); }
     };
     loadPortfolioContent();
 
