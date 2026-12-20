@@ -436,10 +436,10 @@
                     ? [...parent.children].filter((child) => child.classList.contains('reveal'))
                     : [];
                 const siblingIndex = Math.max(0, siblings.indexOf(el));
-                const groupDelay = Math.min(siblingIndex, 4) * 105;
+                const groupDelay = Math.min(siblingIndex, 4) * 45;
 
                 if (el.classList.contains('skill-card')) {
-                    el.style.transitionDelay = `${(index % 3) * 110}ms`;
+                    el.style.transitionDelay = `${(index % 3) * 50}ms`;
                 } else if (siblings.length > 1) {
                     el.style.transitionDelay = `${groupDelay}ms`;
                 }
@@ -565,10 +565,10 @@
             ...track.querySelectorAll('.gallery-card')
         ];
 
-        // Vitesse constante (environ 60 px par seconde) quelle que soit la largeur.
+        // Vitesse constante (environ 130 px par seconde) quelle que soit la largeur.
         const setSpeed = () => {
             const half = track.offsetWidth / 2;
-            const seconds = Math.max(30, half / 60);
+            const seconds = Math.max(18, half / 130);
             track.style.setProperty('--gallery-duration', `${seconds}s`);
         };
 
